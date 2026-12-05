@@ -8,6 +8,6 @@ export const baseApi = createApi({
     baseUrl: `${API_URL}/api`,
     credentials: "include",
   }),
-  tagTypes: [],
+  tagTypes: ["Session"],
   endpoints: () => ({}),
 });

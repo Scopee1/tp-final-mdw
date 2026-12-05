@@ -18,6 +18,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
   },
+  // En Render el pedido llega a traves de proxies: la IP real del cliente viene en x-forwarded-for.
+  // Sin esto el rate limit de login seria un unico contador compartido por todos los usuarios.
+  advanced: {
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+  },
   // admin(): agrega user.role ("user" por defecto) y los endpoints /api/auth/admin/*.
   plugins: [admin({ defaultRole: "user", adminRoles: ["admin"] })],
 });

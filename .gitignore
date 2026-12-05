@@ -24,3 +24,6 @@ Thumbs.db
 
 # Course material (not part of the project)
 *.pdf
+
+# Local tooling
+.claude/

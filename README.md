@@ -1,5 +1,105 @@
 # Mentora TP
 
-Sistema de gestión para un consultorio de psiquiatría. Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI).
+Sistema de gestión para un consultorio de psiquiatría, desarrollado como Trabajo Práctico Final de **Metodologías y Desarrollos Web** (UAI, Turno Mañana, 2026).
 
-> Documentación completa en construcción.
+## Descripción funcional
+
+- **Vista pública:** cartilla de obras sociales y prepagas que atiende el consultorio, y calendario de turnos disponibles (solo se informa si el horario está libre u ocupado, nunca quién tiene el turno).
+- **Panel de administración (rol `admin`, el profesional):** gestión de turnos, obras sociales, pacientes con su historia clínica y evoluciones por sesión.
+- **Usuarios registrados (rol `user`):** pueden iniciar sesión y consultar la información pública, pero no acceden al panel de administración.
+
+## Integrantes
+
+| Integrante | Modelos a cargo |
+|---|---|
+| Agostino Scopetta | `healthInsurances` (obras sociales y prepagas), `appointments` (turnos) |
+
+## Stack tecnológico
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Node.js, Express 5, TypeScript, Mongoose, Zod |
+| Base de datos | MongoDB Atlas |
+| Autenticación | Better Auth |
+| Frontend | React 19, Vite, TypeScript, React Router, React Hook Form, Zod |
+| Estado global | Redux Toolkit y RTK Query |
+| Despliegue | Render (backend) y Vercel (frontend) |
+
+## Arquitectura
+
+Monorepo administrado con **pnpm workspaces**:
+
+```
+.
+├── backend/    # API REST (Express + TypeScript + Mongoose)
+│   └── src/
+│       ├── config/       # Variables de entorno validadas y conexión a MongoDB
+│       ├── middlewares/  # Manejo de errores, autenticación y autorización
+│       └── utils/
+└── frontend/   # SPA (React + Vite + TypeScript)
+    └── src/
+        ├── app/          # Store de Redux, hooks tipados y router
+        ├── features/     # Un módulo por dominio (slices, endpoints RTK Query, componentes)
+        ├── pages/
+        └── shared/       # API base, componentes reutilizables
+```
+
+El frontend consume la API REST expuesta bajo `/api`. Las sesiones se manejan con cookies `httpOnly` emitidas por el backend.
+
+## Requisitos previos
+
+- [Node.js](https://nodejs.org/) 22 o superior
+- [pnpm](https://pnpm.io/) 10 o superior
+- Una base de datos en [MongoDB Atlas](https://www.mongodb.com/atlas) (el plan gratuito es suficiente)
+
+## Instalación y ejecución local
+
+1. Clonar el repositorio e instalar las dependencias:
+
+   ```bash
+   git clone <url-del-repositorio>
+   cd tp-final-mdw
+   pnpm install
+   ```
+
+2. Crear los archivos de entorno a partir de los ejemplos y completar los valores:
+
+   ```bash
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
+
+3. Levantar el backend (http://localhost:4000):
+
+   ```bash
+   pnpm dev:backend
+   ```
+
+4. En otra terminal, levantar el frontend (http://localhost:5173):
+
+   ```bash
+   pnpm dev:frontend
+   ```
+
+## Variables de entorno
+
+### Backend (`backend/.env`)
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `NODE_ENV` | Entorno de ejecución | `development` |
+| `PORT` | Puerto HTTP de la API | `4000` |
+| `MONGODB_URI` | Cadena de conexión de MongoDB Atlas | `mongodb+srv://...` |
+| `FRONTEND_URL` | URL del frontend, usada para CORS y cookies | `http://localhost:5173` |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `VITE_API_URL` | URL base de la API, sin `/api` | `http://localhost:4000` |
+
+## Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/health` | Estado de la API |

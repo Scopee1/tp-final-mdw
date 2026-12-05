@@ -45,7 +45,18 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
 │       ├── services/     # Lógica de negocio y acceso a datos
 │       ├── types/
 │       └── server.ts
-└── frontend/             # SPA (React + Vite + TypeScript)
+└── frontend/             # SPA (React + Vite + TypeScript + Tailwind CSS)
+    └── src/
+        ├── components/   # ui/ (genéricos), admin/ (formularios del panel) y public/ (cartilla y calendario)
+        ├── constants/    # Enums, etiquetas y límites (los mismos que el backend)
+        ├── hooks/        # useCurrentUser, useDebouncedValue, useNotice
+        ├── layouts/      # Layout general y del panel
+        ├── lib/          # axios (/api), cliente de Better Auth, fechas y formatos
+        ├── pages/        # Una página por ruta (admin/ para el panel)
+        ├── router/       # Rutas y ProtectedRoute (por sesión y rol)
+        ├── schemas/      # Validaciones de formularios con Zod
+        ├── store/        # Store de Redux y una API de RTK Query por recurso
+        └── types/
 ```
 
 **Mismo origen, sin CORS:** el frontend siempre llama a `/api` en su propio dominio. En local lo resuelve el proxy de Vite (`/api` → `http://localhost:3000`) y en Render, un rewrite del Static Site hacia el Web Service. Así la cookie de sesión de Better Auth es *first-party* y no hace falta configurar CORS ni cookies `SameSite=None`.
@@ -92,6 +103,23 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
    npm run dev
    ```
 
+## Frontend
+
+- **Sesión:** la maneja el cliente de Better Auth (`useSession`, `signIn`, `signUp`, `signOut`), no Redux. El hook `useCurrentUser` expone el usuario, el rol y `isAdmin`.
+- **Datos:** RTK Query con una API por recurso (`healthInsurancesApi`, `patientsApi`, `appointmentsApi`) sobre una instancia de axios con `baseURL: "/api"`. Las mutations invalidan los tags y los listados se actualizan solos.
+- **Rutas protegidas:** `<ProtectedRoute roles={["admin"]} />` redirige a `/login` si no hay sesión y muestra "Acceso restringido" si el rol no alcanza.
+- **Formularios:** React Hook Form + Zod. Si el backend rechaza un campo, el mensaje se muestra en ese input.
+- **Estilos:** Tailwind CSS 4 (`@tailwindcss/vite`).
+
+| Ruta | Acceso | Contenido |
+|---|---|---|
+| `/` | Público | Calendario de turnos disponibles y cartilla de obras sociales |
+| `/login`, `/register` | Público | Ingreso y registro |
+| `/admin` | Admin | Resumen del día |
+| `/admin/turnos` | Admin | Agenda: alta, edición, cancelación y baja física |
+| `/admin/pacientes` | Admin | Pacientes, ficha con historia clínica y evoluciones |
+| `/admin/obras-sociales` | Admin | ABM de coberturas con baja lógica y física |
+
 ## Autenticación y roles
 
 La autenticación usa [Better Auth](https://www.better-auth.com/) con email y contraseña. Los usuarios, sesiones y cuentas se guardan en MongoDB (colecciones `user`, `session` y `account`), y la sesión viaja en una cookie `httpOnly`. El plugin `admin` agrega el campo `role` al usuario.
@@ -124,6 +152,19 @@ El script es idempotente y se puede correr varias veces:
 | `BETTER_AUTH_URL` | URL pública **del frontend** (el navegador llega a la API por `/api`) | `http://localhost:5173` |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Usuario administrador que crea el seed | `admin@mentora.app` |
 | `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` | Usuario común que crea el seed | `user@mentora.app` |
+
+## Despliegue en Render
+
+1. **Base de datos:** en MongoDB Atlas, *Network Access* → permitir `0.0.0.0/0` (Render no tiene IP fija).
+2. **Backend (Web Service):** root directory `backend`, build `npm install && npm run build`, start `npm start`. Variables: `NODE_ENV=production`, `MONGODB_URI`, `BETTER_AUTH_SECRET` (uno nuevo) y `BETTER_AUTH_URL` con la URL del **frontend**.
+3. **Frontend (Static Site):** root directory `frontend`, build `npm install && npm run build`, publish directory `dist`. En *Redirects/Rewrites*, en este orden:
+
+   | Source | Destination | Action |
+   |---|---|---|
+   | `/api/*` | `https://<backend>.onrender.com/api/*` | Rewrite |
+   | `/*` | `/index.html` | Rewrite |
+
+4. Correr `npm run seed` una vez (desde local, apuntando a la base de producción) para crear los usuarios de prueba y los datos iniciales.
 
 ## Endpoints
 

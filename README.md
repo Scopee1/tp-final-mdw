@@ -165,6 +165,26 @@ pnpm seed:diagnoses
 
 La historia clínica (antecedentes, alergias, medicación actual y diagnósticos) y las evoluciones están **embebidas** en el documento del paciente, porque siempre se consultan junto con él.
 
+### Turnos (`/api/appointments`)
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/appointments/availability` | Público | Disponibilidad por día y franja horaria (`libre`/`ocupado`), **sin datos de pacientes**. Query: `from` (AAAA-MM-DD, por defecto hoy) y `days` (1 a 14, por defecto 7) |
+| `GET` | `/api/appointments` | Admin | Listado paginado con el paciente. Query: `page`, `limit`, `from`, `to`, `patient`, `status` (`active` por defecto, `all` o un estado puntual) |
+| `GET` | `/api/appointments/:id` | Admin | Detalle |
+| `POST` | `/api/appointments` | Admin | Alta → `201` |
+| `PUT` / `PATCH` | `/api/appointments/:id` | Admin | Modificación (reprogramar, cambiar estado, seña, notas) |
+| `DELETE` | `/api/appointments/:id` | Admin | **Baja lógica**: el turno pasa a `cancelled` y se libera la franja. Con `?hard=true`, **baja física** → `204` |
+
+**Modelo `Appointment`:** `patient` (ref), `startsAt` y `endsAt` (fechas), `durationMinutes` (número: 30, 45, 60 o 90), `modality` (`presencial` | `virtual`), `status` (`scheduled`, `completed`, `no_show`, `cancelled`), `depositPaid` (booleano), `notes` (texto), `cancelledAt` (fecha).
+
+**Reglas de agenda:**
+
+- Horario de atención: lunes a viernes de 9 a 18 hs (hora de Argentina, UTC−3). Un turno fuera de ese horario → `400`.
+- No se permiten turnos superpuestos (excepto con turnos cancelados) → `409`.
+- Solo se pueden dar turnos a pacientes activos → `400`.
+- La disponibilidad pública usa franjas de 60 minutos; una franja está ocupada si se superpone con algún turno no cancelado, y las franjas pasadas figuran como no disponibles.
+
 ### Diagnósticos (`/api/diagnoses`) — solo admin
 
 Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsqueda por código, nombre o categoría (`?search=`). Se carga con `pnpm seed:diagnoses`.
@@ -172,7 +192,7 @@ Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsq
 ### Reglas de integridad
 
 - No se puede eliminar físicamente una obra social que tenga pacientes asociados (`409`); se la da de baja lógica.
-- No se puede eliminar físicamente un paciente con evoluciones registradas (`409`): un registro clínico no se borra.
+- No se puede eliminar físicamente un paciente con evoluciones o turnos registrados (`409`): un registro clínico no se borra.
 - No se puede asignar a un paciente una obra social inexistente o dada de baja, ni diagnósticos inexistentes (`400`).
 
 ### Códigos de respuesta

@@ -1,5 +1,8 @@
 import { createBrowserRouter } from "react-router";
 import { RequireAdmin } from "../features/auth";
+import { AppointmentCreatePage } from "../pages/admin/appointments/AppointmentCreatePage";
+import { AppointmentEditPage } from "../pages/admin/appointments/AppointmentEditPage";
+import { AppointmentsAdminPage } from "../pages/admin/appointments/AppointmentsAdminPage";
 import { AdminHomePage } from "../pages/admin/AdminHomePage";
 import { AdminLayout } from "../pages/admin/AdminLayout";
 import { HealthInsuranceCreatePage } from "../pages/admin/health-insurances/HealthInsuranceCreatePage";
@@ -31,6 +34,14 @@ export const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: <AdminHomePage /> },
+          {
+            path: "turnos",
+            children: [
+              { index: true, element: <AppointmentsAdminPage /> },
+              { path: "nuevo", element: <AppointmentCreatePage /> },
+              { path: ":id/editar", element: <AppointmentEditPage /> },
+            ],
+          },
           {
             path: "obras-sociales",
             children: [

@@ -7,7 +7,9 @@ import { auth } from "./auth/auth.js";
 import { env, isProduction } from "./config/env.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { notFound } from "./middlewares/notFound.js";
+import { diagnosisRouter } from "./modules/diagnoses/diagnosis.routes.js";
 import { healthInsuranceRouter } from "./modules/health-insurances/healthInsurance.routes.js";
+import { patientRouter } from "./modules/patients/patient.routes.js";
 
 export const app = express();
 
@@ -25,6 +27,8 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/health-insurances", healthInsuranceRouter);
+app.use("/api/patients", patientRouter);
+app.use("/api/diagnoses", diagnosisRouter);
 
 app.use(notFound);
 app.use(errorHandler);

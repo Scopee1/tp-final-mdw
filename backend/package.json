@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "tsx scripts/create-admin.ts",
+    "seed:diagnoses": "tsx scripts/seed-diagnoses.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",

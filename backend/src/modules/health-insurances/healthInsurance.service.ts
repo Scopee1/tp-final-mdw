@@ -2,6 +2,7 @@ import type { QueryFilter } from "mongoose";
 import { escapeRegex } from "../../utils/escapeRegex.js";
 import { HttpError } from "../../utils/HttpError.js";
 import { buildPage } from "../../utils/pagination.js";
+import { PatientModel } from "../patients/patient.model.js";
 import { type HealthInsurance, HealthInsuranceModel } from "./healthInsurance.model.js";
 import type {
   CreateHealthInsuranceInput,
@@ -60,6 +61,13 @@ export async function deactivateHealthInsurance(id: string) {
 }
 
 export async function deleteHealthInsurancePermanently(id: string) {
+  const patientsUsingIt = await PatientModel.countDocuments({ healthInsurance: id });
+  if (patientsUsingIt > 0) {
+    throw HttpError.conflict(
+      `No se puede eliminar: ${patientsUsingIt} paciente(s) tienen esta cobertura. Dala de baja en su lugar.`,
+    );
+  }
+
   const deleted = await HealthInsuranceModel.findByIdAndDelete(id);
   if (!deleted) throw HttpError.notFound(NOT_FOUND_MESSAGE);
 }

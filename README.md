@@ -132,3 +132,27 @@ El comando es idempotente: si el email ya existe, solo le asigna el rol `admin`.
 | `POST` | `/api/auth/sign-in/email` | Inicio de sesión |
 | `POST` | `/api/auth/sign-out` | Cierre de sesión |
 | `GET` | `/api/auth/get-session` | Sesión y usuario actual |
+
+### Obras sociales y prepagas (`/api/health-insurances`)
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/health-insurances` | Público | Listado paginado. Query: `page`, `limit` (máx. 50), `search`, `type` (`obra_social` | `prepaga`), `status` (`active` por defecto; `inactive` y `all` solo admin) |
+| `GET` | `/api/health-insurances/:id` | Público | Detalle (las inactivas solo las ve el admin) |
+| `POST` | `/api/health-insurances` | Admin | Alta → `201` |
+| `PUT` / `PATCH` | `/api/health-insurances/:id` | Admin | Modificación (incluye reactivar con `isActive: true`) |
+| `DELETE` | `/api/health-insurances/:id` | Admin | **Baja lógica** (`isActive: false`). Con `?hard=true`, **baja física** → `204` |
+
+**Modelo `HealthInsurance`:** `name` (texto, único), `type` (texto: `obra_social` | `prepaga`), `copayment` (número), `requiresAuthorization` (booleano), `agreementDate` (fecha), `notes` (texto), `isActive` (booleano), `deactivatedAt` (fecha).
+
+### Códigos de respuesta
+
+| Código | Cuándo |
+|---|---|
+| `201` | Recurso creado |
+| `204` | Baja física realizada |
+| `400` | Datos inválidos, JSON mal formado o identificador inválido |
+| `401` | Operación que requiere sesión, sin sesión iniciada |
+| `403` | Usuario sin el rol requerido |
+| `404` | Recurso inexistente |
+| `409` | Registro duplicado |

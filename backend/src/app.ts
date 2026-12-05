@@ -7,6 +7,7 @@ import { auth } from "./auth/auth.js";
 import { env, isProduction } from "./config/env.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { notFound } from "./middlewares/notFound.js";
+import { healthInsuranceRouter } from "./modules/health-insurances/healthInsurance.routes.js";
 
 export const app = express();
 
@@ -22,6 +23,8 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use("/api/health-insurances", healthInsuranceRouter);
 
 app.use(notFound);
 app.use(errorHandler);

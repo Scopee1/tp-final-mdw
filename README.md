@@ -104,6 +104,13 @@ ADMIN_EMAIL=admin@ejemplo.com ADMIN_PASSWORD=<contraseña> ADMIN_NAME="Nombre" p
 
 El comando es idempotente: si el email ya existe, solo le asigna el rol `admin`.
 
+### Cargar el catálogo de diagnósticos
+
+```bash
+cd backend
+pnpm seed:diagnoses
+```
+
 ## Variables de entorno
 
 ### Backend (`backend/.env`)
@@ -144,6 +151,29 @@ El comando es idempotente: si el email ya existe, solo le asigna el rol `admin`.
 | `DELETE` | `/api/health-insurances/:id` | Admin | **Baja lógica** (`isActive: false`). Con `?hard=true`, **baja física** → `204` |
 
 **Modelo `HealthInsurance`:** `name` (texto, único), `type` (texto: `obra_social` | `prepaga`), `copayment` (número), `requiresAuthorization` (booleano), `agreementDate` (fecha), `notes` (texto), `isActive` (booleano), `deactivatedAt` (fecha).
+
+### Pacientes (`/api/patients`) — solo admin
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/patients` | Listado paginado. Query: `page`, `limit`, `search` (nombre, apellido o DNI), `status` |
+| `GET` | `/api/patients/:id` | Ficha completa con historia clínica y evoluciones (más recientes primero) |
+| `POST` | `/api/patients` | Alta → `201` |
+| `PUT` / `PATCH` | `/api/patients/:id` | Modificación parcial. Si se envía `clinicalHistory`, se reemplaza completa |
+| `DELETE` | `/api/patients/:id` | **Baja lógica**. Con `?hard=true`, **baja física**, solo si no tiene evoluciones (si las tiene → `409`) |
+| `POST` | `/api/patients/:id/evolutions` | Registra una evolución de sesión → `201` |
+
+La historia clínica (antecedentes, alergias, medicación actual y diagnósticos) y las evoluciones están **embebidas** en el documento del paciente, porque siempre se consultan junto con él.
+
+### Diagnósticos (`/api/diagnoses`) — solo admin
+
+Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsqueda por código, nombre o categoría (`?search=`). Se carga con `pnpm seed:diagnoses`.
+
+### Reglas de integridad
+
+- No se puede eliminar físicamente una obra social que tenga pacientes asociados (`409`); se la da de baja lógica.
+- No se puede eliminar físicamente un paciente con evoluciones registradas (`409`): un registro clínico no se borra.
+- No se puede asignar a un paciente una obra social inexistente o dada de baja, ni diagnósticos inexistentes (`400`).
 
 ### Códigos de respuesta
 

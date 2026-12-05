@@ -33,6 +33,7 @@ Monorepo administrado con **pnpm workspaces**:
 .
 ├── backend/    # API REST (Express + TypeScript + Mongoose)
 │   └── src/
+│       ├── auth/         # Configuración de Better Auth y roles
 │       ├── config/       # Variables de entorno validadas y conexión a MongoDB
 │       ├── middlewares/  # Manejo de errores, autenticación y autorización
 │       └── utils/
@@ -81,6 +82,28 @@ El frontend consume la API REST expuesta bajo `/api`. Las sesiones se manejan co
    pnpm dev:frontend
    ```
 
+## Autenticación y roles
+
+La autenticación usa [Better Auth](https://www.better-auth.com/) con email y contraseña. Los usuarios, sesiones y cuentas se guardan en MongoDB (colecciones `user`, `session` y `account`), y la sesión viaja en una cookie `httpOnly`.
+
+| Rol | Cómo se obtiene | Permisos |
+|---|---|---|
+| `user` | Por defecto, al registrarse | Consultar la información pública |
+| `admin` | Con el script `admin:create` | Acceso al panel de administración y a todas las operaciones de escritura |
+
+Las rutas protegidas usan dos middlewares: `requireAuth` responde **401** si no hay sesión y `requireRole("admin")` responde **403** si el rol no alcanza.
+
+### Crear el usuario administrador
+
+No existe registro público de administradores. Para crear uno, o promover un usuario existente:
+
+```bash
+cd backend
+ADMIN_EMAIL=admin@ejemplo.com ADMIN_PASSWORD=<contraseña> ADMIN_NAME="Nombre" pnpm admin:create
+```
+
+El comando es idempotente: si el email ya existe, solo le asigna el rol `admin`.
+
 ## Variables de entorno
 
 ### Backend (`backend/.env`)
@@ -91,6 +114,8 @@ El frontend consume la API REST expuesta bajo `/api`. Las sesiones se manejan co
 | `PORT` | Puerto HTTP de la API | `4000` |
 | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas | `mongodb+srv://...` |
 | `FRONTEND_URL` | URL del frontend, usada para CORS y cookies | `http://localhost:5173` |
+| `BETTER_AUTH_SECRET` | Secreto para firmar las sesiones (mínimo 32 caracteres) | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | URL pública del backend | `http://localhost:4000` |
 
 ### Frontend (`frontend/.env`)
 
@@ -103,3 +128,7 @@ El frontend consume la API REST expuesta bajo `/api`. Las sesiones se manejan co
 | Método | Ruta | Descripción |
 |---|---|---|
 | `GET` | `/api/health` | Estado de la API |
+| `POST` | `/api/auth/sign-up/email` | Registro (rol `user` por defecto) |
+| `POST` | `/api/auth/sign-in/email` | Inicio de sesión |
+| `POST` | `/api/auth/sign-out` | Cierre de sesión |
+| `GET` | `/api/auth/get-session` | Sesión y usuario actual |

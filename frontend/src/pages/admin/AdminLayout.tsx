@@ -9,6 +9,7 @@ export function AdminLayout() {
           <NavLink to="/admin" end>
             Resumen
           </NavLink>
+          <NavLink to="/admin/pacientes">Pacientes</NavLink>
           <NavLink to="/admin/obras-sociales">Obras sociales</NavLink>
         </nav>
       </aside>

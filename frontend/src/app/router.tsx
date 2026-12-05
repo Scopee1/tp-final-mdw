@@ -5,6 +5,10 @@ import { AdminLayout } from "../pages/admin/AdminLayout";
 import { HealthInsuranceCreatePage } from "../pages/admin/health-insurances/HealthInsuranceCreatePage";
 import { HealthInsuranceEditPage } from "../pages/admin/health-insurances/HealthInsuranceEditPage";
 import { HealthInsurancesAdminPage } from "../pages/admin/health-insurances/HealthInsurancesAdminPage";
+import { PatientCreatePage } from "../pages/admin/patients/PatientCreatePage";
+import { PatientDetailPage } from "../pages/admin/patients/PatientDetailPage";
+import { PatientEditPage } from "../pages/admin/patients/PatientEditPage";
+import { PatientsAdminPage } from "../pages/admin/patients/PatientsAdminPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
@@ -33,6 +37,15 @@ export const router = createBrowserRouter([
               { index: true, element: <HealthInsurancesAdminPage /> },
               { path: "nueva", element: <HealthInsuranceCreatePage /> },
               { path: ":id/editar", element: <HealthInsuranceEditPage /> },
+            ],
+          },
+          {
+            path: "pacientes",
+            children: [
+              { index: true, element: <PatientsAdminPage /> },
+              { path: "nuevo", element: <PatientCreatePage /> },
+              { path: ":id", element: <PatientDetailPage /> },
+              { path: ":id/editar", element: <PatientEditPage /> },
             ],
           },
         ],

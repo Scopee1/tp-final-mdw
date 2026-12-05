@@ -8,6 +8,24 @@ Sistema de gestión para un consultorio de psiquiatría, desarrollado como Traba
 - **Panel de administración (rol `admin`, el profesional):** gestión de turnos, obras sociales, pacientes con su historia clínica y evoluciones por sesión.
 - **Usuarios registrados (rol `user`):** pueden iniciar sesión y consultar la información pública, pero no acceden al panel de administración.
 
+## Demo en producción
+
+| | URL |
+|---|---|
+| Aplicación | https://mentora-tp.onrender.com |
+| API (healthcheck) | https://mentora-tp-api.onrender.com/health |
+
+Usuarios de prueba:
+
+| Rol | Email | Qué puede hacer |
+|---|---|---|
+| `admin` | `admin@mentora.app` | Panel de administración completo: turnos, obras sociales, pacientes |
+| `user` | `user@mentora.app` | Iniciar sesión y ver la información pública (el panel le devuelve 403) |
+
+Las contraseñas no se publican en el repositorio: se entregan junto con el TP. También se puede crear un usuario nuevo desde `/register` (queda con rol `user`).
+
+> Los servicios están en el plan gratuito de Render: si estuvieron inactivos, el primer pedido tarda unos 50 segundos en responder mientras el servidor arranca.
+
 ## Integrantes
 
 | Integrante | Modelos a cargo |

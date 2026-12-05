@@ -1,0 +1,43 @@
+# Blueprint de Render: crea la API (Web Service) y el frontend (Static Site).
+# Render > New > Blueprint > elegir este repositorio. Las variables con sync: false se completan a mano.
+# Si Render asigna otra URL (porque el nombre ya estaba tomado), actualizar BETTER_AUTH_URL y el rewrite de /api/*.
+services:
+  - type: web
+    name: mentora-tp-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    # --include=dev: con NODE_ENV=production npm omite TypeScript y los tipos, que hacen falta para compilar.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # URL publica del FRONT: el navegador llega a la API por el rewrite /api/* del Static Site.
+      - key: BETTER_AUTH_URL
+        value: https://mentora-tp.onrender.com
+
+  - type: web
+    name: mentora-tp
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    # El orden importa: primero /api (mismo origen, cookie first-party) y despues el fallback de la SPA.
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://mentora-tp-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

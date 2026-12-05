@@ -155,16 +155,21 @@ El script es idempotente y se puede correr varias veces:
 
 ## Despliegue en Render
 
-1. **Base de datos:** en MongoDB Atlas, *Network Access* → permitir `0.0.0.0/0` (Render no tiene IP fija).
-2. **Backend (Web Service):** root directory `backend`, build `npm install && npm run build`, start `npm start`. Variables: `NODE_ENV=production`, `MONGODB_URI`, `BETTER_AUTH_SECRET` (uno nuevo) y `BETTER_AUTH_URL` con la URL del **frontend**.
-3. **Frontend (Static Site):** root directory `frontend`, build `npm install && npm run build`, publish directory `dist`. En *Redirects/Rewrites*, en este orden:
+El repositorio incluye un [Blueprint](https://render.com/docs/blueprint-spec) (`render.yaml`) que crea los dos servicios:
 
-   | Source | Destination | Action |
-   |---|---|---|
-   | `/api/*` | `https://<backend>.onrender.com/api/*` | Rewrite |
-   | `/*` | `/index.html` | Rewrite |
+| Servicio | Tipo | Qué hace |
+|---|---|---|
+| `mentora-tp-api` | Web Service (Node) | API REST. Build: `npm ci --include=dev && npm run build`, start: `npm start`, health check en `/health` |
+| `mentora-tp` | Static Site | Frontend compilado (`dist/`) con dos rewrites: `/api/*` → API y `/*` → `/index.html` |
 
-4. Correr `npm run seed` una vez (desde local, apuntando a la base de producción) para crear los usuarios de prueba y los datos iniciales.
+Pasos:
+
+1. **MongoDB Atlas:** en *Network Access*, permitir `0.0.0.0/0` (Render no tiene IP fija).
+2. **Render:** *New → Blueprint*, elegir este repositorio y completar `MONGODB_URI` (`BETTER_AUTH_SECRET` se genera solo).
+3. Si Render asignó URLs distintas a `https://mentora-tp.onrender.com` y `https://mentora-tp-api.onrender.com` (por ejemplo, porque el nombre estaba tomado), actualizar `BETTER_AUTH_URL` en la API y el destino del rewrite `/api/*` en el Static Site.
+4. Crear los usuarios de prueba y los datos iniciales una sola vez, desde local: `npm run seed` con `MONGODB_URI` apuntando a la base de producción.
+
+El rewrite `/api/*` hace que el navegador vea la API en el mismo dominio que el frontend: la cookie de sesión es *first-party* y no hace falta CORS.
 
 ## Endpoints
 

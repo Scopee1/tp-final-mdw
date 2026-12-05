@@ -2,6 +2,7 @@ import type { QueryFilter } from "mongoose";
 import { escapeRegex } from "../../utils/escapeRegex.js";
 import { HttpError } from "../../utils/HttpError.js";
 import { buildPage } from "../../utils/pagination.js";
+import { AppointmentModel } from "../appointments/appointment.model.js";
 import { DiagnosisModel } from "../diagnoses/diagnosis.model.js";
 import { HealthInsuranceModel } from "../health-insurances/healthInsurance.model.js";
 import { type Patient, PatientModel } from "./patient.model.js";
@@ -84,6 +85,10 @@ export async function deletePatientPermanently(id: string) {
     throw HttpError.conflict(
       "El paciente tiene evoluciones registradas: la historia clínica no se puede borrar. Dalo de baja en su lugar.",
     );
+  }
+  const appointments = await AppointmentModel.countDocuments({ patient: id });
+  if (appointments > 0) {
+    throw HttpError.conflict(`El paciente tiene ${appointments} turno(s) registrados. Dalo de baja en su lugar.`);
   }
   await patient.deleteOne();
 }

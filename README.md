@@ -20,96 +20,96 @@ Sistema de gestión para un consultorio de psiquiatría, desarrollado como Traba
 |---|---|
 | Backend | Node.js, Express 5, TypeScript, Mongoose, Zod |
 | Base de datos | MongoDB Atlas |
-| Autenticación | Better Auth |
+| Autenticación | Better Auth (email y contraseña, plugin `admin` para roles) |
 | Frontend | React 19, Vite, TypeScript, React Router, React Hook Form, Zod |
 | Estado global | Redux Toolkit y RTK Query |
-| Despliegue | Render (backend) y Vercel (frontend) |
+| Despliegue | Render (Web Service para el backend y Static Site para el frontend) |
 
 ## Arquitectura
 
-Monorepo administrado con **pnpm workspaces**:
+Dos proyectos independientes, cada uno con su `package.json` (npm):
 
 ```
 .
-├── backend/    # API REST (Express + TypeScript + Mongoose)
+├── backend/              # API REST (Express + TypeScript + Mongoose)
+│   ├── scripts/          # seed.ts y datos de ejemplo
 │   └── src/
-│       ├── auth/         # Configuración de Better Auth y roles
-│       ├── config/       # Variables de entorno validadas y conexión a MongoDB
-│       ├── middlewares/  # Manejo de errores, autenticación y autorización
-│       └── utils/
-└── frontend/   # SPA (React + Vite + TypeScript)
-    └── src/
-        ├── app/          # Store de Redux, hooks tipados y router
-        ├── features/     # Un módulo por dominio (slices, endpoints RTK Query, componentes)
-        ├── pages/
-        └── shared/       # API base, componentes reutilizables
+│       ├── config/       # Conexión a MongoDB
+│       ├── constants/    # Enums y límites de cada modelo
+│       ├── controllers/  # Reciben la request y arman la respuesta (try/catch + sendError)
+│       ├── lib/          # Better Auth, helpers de errores, agenda y utilidades
+│       ├── middlewares/  # authMiddleware, requireRole, validateBody, validateQuery
+│       ├── models/       # Schemas de Mongoose con su interfaz TypeScript
+│       ├── routes/       # Un router por recurso, montados en /api
+│       ├── schemas/      # Validaciones con Zod (body y query)
+│       ├── services/     # Lógica de negocio y acceso a datos
+│       ├── types/
+│       └── server.ts
+└── frontend/             # SPA (React + Vite + TypeScript)
 ```
 
-El frontend consume la API REST expuesta bajo `/api`. Las sesiones se manejan con cookies `httpOnly` emitidas por el backend.
+**Mismo origen, sin CORS:** el frontend siempre llama a `/api` en su propio dominio. En local lo resuelve el proxy de Vite (`/api` → `http://localhost:3000`) y en Render, un rewrite del Static Site hacia el Web Service. Así la cookie de sesión de Better Auth es *first-party* y no hace falta configurar CORS ni cookies `SameSite=None`.
 
 ## Requisitos previos
 
-- [Node.js](https://nodejs.org/) 22 o superior
-- [pnpm](https://pnpm.io/) 10 o superior
+- [Node.js](https://nodejs.org/) 22 o superior (incluye npm)
 - Una base de datos en [MongoDB Atlas](https://www.mongodb.com/atlas) (el plan gratuito es suficiente)
 
 ## Instalación y ejecución local
 
-1. Clonar el repositorio e instalar las dependencias:
+1. Clonar el repositorio:
 
    ```bash
    git clone <url-del-repositorio>
    cd tp-final-mdw
-   pnpm install
    ```
 
-2. Crear los archivos de entorno a partir de los ejemplos y completar los valores:
+2. Backend: instalar, crear el `.env` y completar los valores (ver [Variables de entorno](#variables-de-entorno)):
 
    ```bash
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
+   cd backend
+   npm install
+   cp .env.example .env
    ```
 
-3. Levantar el backend (http://localhost:4000):
+3. Cargar los datos iniciales (usuarios de prueba, catálogo DSM-5, obras sociales, pacientes y turnos de ejemplo):
 
    ```bash
-   pnpm dev:backend
+   npm run seed
    ```
 
-4. En otra terminal, levantar el frontend (http://localhost:5173):
+4. Levantar la API en http://localhost:3000:
 
    ```bash
-   pnpm dev:frontend
+   npm run dev
+   ```
+
+5. En otra terminal, levantar el frontend en http://localhost:5173:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
    ```
 
 ## Autenticación y roles
 
-La autenticación usa [Better Auth](https://www.better-auth.com/) con email y contraseña. Los usuarios, sesiones y cuentas se guardan en MongoDB (colecciones `user`, `session` y `account`), y la sesión viaja en una cookie `httpOnly`.
+La autenticación usa [Better Auth](https://www.better-auth.com/) con email y contraseña. Los usuarios, sesiones y cuentas se guardan en MongoDB (colecciones `user`, `session` y `account`), y la sesión viaja en una cookie `httpOnly`. El plugin `admin` agrega el campo `role` al usuario.
 
 | Rol | Cómo se obtiene | Permisos |
 |---|---|---|
 | `user` | Por defecto, al registrarse | Consultar la información pública |
-| `admin` | Con el script `admin:create` | Acceso al panel de administración y a todas las operaciones de escritura |
+| `admin` | Con `npm run seed` (no hay registro público de administradores) | Acceso al panel de administración y a todas las operaciones de escritura |
 
-Las rutas protegidas usan dos middlewares: `requireAuth` responde **401** si no hay sesión y `requireRole("admin")` responde **403** si el rol no alcanza.
+Las rutas protegidas usan dos middlewares: `authMiddleware` responde **401** si no hay sesión y `requireRole("admin")` responde **403** si el rol no alcanza.
 
-### Crear el usuario administrador
+### Datos iniciales (`npm run seed`)
 
-No existe registro público de administradores. Para crear uno, o promover un usuario existente:
+El script es idempotente y se puede correr varias veces:
 
-```bash
-cd backend
-ADMIN_EMAIL=admin@ejemplo.com ADMIN_PASSWORD=<contraseña> ADMIN_NAME="Nombre" pnpm admin:create
-```
-
-El comando es idempotente: si el email ya existe, solo le asigna el rol `admin`.
-
-### Cargar el catálogo de diagnósticos
-
-```bash
-cd backend
-pnpm seed:diagnoses
-```
+- Crea (o actualiza la contraseña de) los usuarios `SEED_ADMIN_EMAIL` con rol `admin` y `SEED_USER_EMAIL` con rol `user`.
+- Carga o actualiza el catálogo de diagnósticos DSM-5.
+- Si las colecciones están vacías, inserta obras sociales, pacientes con historia clínica y turnos de ejemplo en los próximos días hábiles.
 
 ## Variables de entorno
 
@@ -117,28 +117,25 @@ pnpm seed:diagnoses
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
+| `PORT` | Puerto HTTP de la API | `3000` |
 | `NODE_ENV` | Entorno de ejecución | `development` |
-| `PORT` | Puerto HTTP de la API | `4000` |
 | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas | `mongodb+srv://...` |
-| `FRONTEND_URL` | URL del frontend, usada para CORS y cookies | `http://localhost:5173` |
-| `BETTER_AUTH_SECRET` | Secreto para firmar las sesiones (mínimo 32 caracteres) | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | URL pública del backend | `http://localhost:4000` |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Descripción | Ejemplo |
-|---|---|---|
-| `VITE_API_URL` | URL base de la API, sin `/api` | `http://localhost:4000` |
+| `BETTER_AUTH_SECRET` | Secreto para firmar las sesiones (uno distinto por entorno) | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
+| `BETTER_AUTH_URL` | URL pública **del frontend** (el navegador llega a la API por `/api`) | `http://localhost:5173` |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Usuario administrador que crea el seed | `admin@mentora.app` |
+| `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` | Usuario común que crea el seed | `user@mentora.app` |
 
 ## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/api/health` | Estado de la API |
+| `GET` | `/health` | Estado de la API |
 | `POST` | `/api/auth/sign-up/email` | Registro (rol `user` por defecto) |
 | `POST` | `/api/auth/sign-in/email` | Inicio de sesión |
 | `POST` | `/api/auth/sign-out` | Cierre de sesión |
 | `GET` | `/api/auth/get-session` | Sesión y usuario actual |
+
+Los listados paginados responden `{ data: [...], meta: { total, page, limit, totalPages } }`.
 
 ### Obras sociales y prepagas (`/api/health-insurances`)
 
@@ -187,7 +184,7 @@ La historia clínica (antecedentes, alergias, medicación actual y diagnósticos
 
 ### Diagnósticos (`/api/diagnoses`) — solo admin
 
-Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsqueda por código, nombre o categoría (`?search=`). Se carga con `pnpm seed:diagnoses`.
+Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsqueda por código, nombre o categoría (`?search=`). Se carga con `npm run seed`.
 
 ### Reglas de integridad
 
@@ -195,14 +192,20 @@ Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsq
 - No se puede eliminar físicamente un paciente con evoluciones o turnos registrados (`409`): un registro clínico no se borra.
 - No se puede asignar a un paciente una obra social inexistente o dada de baja, ni diagnósticos inexistentes (`400`).
 
-### Códigos de respuesta
+### Formato de errores
+
+Todos los errores responden con el mismo formato. `details` aparece en los errores de validación, con los mensajes de cada campo:
+
+```json
+{ "success": false, "error": { "message": "Los datos enviados no son válidos", "details": { "name": ["El nombre es obligatorio"] } } }
+```
 
 | Código | Cuándo |
 |---|---|
 | `201` | Recurso creado |
 | `204` | Baja física realizada |
-| `400` | Datos inválidos, JSON mal formado o identificador inválido |
+| `400` | Datos inválidos, JSON mal formado, identificador inválido o regla de negocio incumplida |
 | `401` | Operación que requiere sesión, sin sesión iniciada |
 | `403` | Usuario sin el rol requerido |
 | `404` | Recurso inexistente |
-| `409` | Registro duplicado |
+| `409` | Registro duplicado, turno superpuesto o baja física bloqueada por integridad |

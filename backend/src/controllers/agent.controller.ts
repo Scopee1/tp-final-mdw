@@ -49,7 +49,7 @@ export async function chat(req: Request<{}, {}, ChatInput>, res: Response): Prom
   } catch (error) {
     if (!abort.signal.aborted) {
       // El detalle (rate limit de Groq, etc.) queda en el log; al usuario, un mensaje claro.
-      console.error("[agent] error:", error);
+      console.error("[agent] error:", error instanceof Error ? error.message : error);
       const rateLimited = (error as { status?: number })?.status === 429;
       sendEvent(res, "error", {
         message: rateLimited

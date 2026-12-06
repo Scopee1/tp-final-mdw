@@ -42,8 +42,11 @@ export const listHealthInsurancesTool = tool(
 
 export const getAvailabilityTool = tool(
   async (args) => {
-    const input = availabilitySchema.parse(withoutNulls(args));
-    const { days } = await appointmentsService.getAvailability(input);
+    // Se valida aca y no en el schema de la tool: si el modelo manda algo raro (ej. "12:00" como
+    // fecha), Groq rechazaria la llamada entera; asi el modelo lee el error y se corrige.
+    const parsed = availabilitySchema.safeParse(withoutNulls(args));
+    if (!parsed.success) return `Parámetros inválidos: ${parsed.error.issues.map((issue) => issue.message).join(". ")}`;
+    const { days } = await appointmentsService.getAvailability(parsed.data);
     return JSON.stringify({
       slotMinutes: 60,
       days: days.map(({ date, slots }) => ({
@@ -56,18 +59,11 @@ export const getAvailabilityTool = tool(
     name: "get_availability",
     description:
       "Horarios libres para turnos (franjas de 60 minutos, lunes a viernes de 9 a 18). Devuelve, por día, " +
-      "la lista de horas de inicio libres. No informa quién tiene los turnos ocupados.",
+      "la lista de horas de inicio libres (filtrá vos mañana/tarde). No informa quién tiene los turnos ocupados.",
     schema: z.object({
-      from: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .nullish()
-        .describe("Primer día a consultar, formato AAAA-MM-DD. Si no se indica, desde hoy."),
+      from: z.string().nullish().describe("Primer día a consultar: solo la fecha AAAA-MM-DD, sin hora. Por defecto, hoy."),
       days: z
         .number()
-        .int()
-        .min(1)
-        .max(APPOINTMENT_LIMITS.maxAvailabilityDays)
         .nullish()
         .describe(`Cantidad de días a consultar (1 a ${APPOINTMENT_LIMITS.maxAvailabilityDays}, por defecto 7)`),
     }),

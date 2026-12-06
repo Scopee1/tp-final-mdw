@@ -38,10 +38,7 @@ const insuranceName = (healthInsurance: unknown) =>
 
 const truncate = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
-const dateKey = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .nullish();
+const dateKey = z.string().nullish();
 
 export const getPracticeStatsTool = tool(
   async (_args, runtime: Runtime) => {
@@ -161,8 +158,10 @@ export const listAppointmentsTool = tool(
       patient = matches.data[0]._id.toString();
     }
 
-    const filters = listAppointmentsSchema.parse({ ...rest, patient, limit: MAX_RESULTS });
-    const { data, meta } = await appointmentsService.listAppointments(filters);
+    // safeParse: si el modelo manda una fecha mal formada, lee el error y se corrige.
+    const parsed = listAppointmentsSchema.safeParse({ ...rest, patient, limit: MAX_RESULTS });
+    if (!parsed.success) return `Parámetros inválidos: ${parsed.error.issues.map((issue) => issue.message).join(". ")}`;
+    const { data, meta } = await appointmentsService.listAppointments(parsed.data);
     return JSON.stringify({
       total: meta.total,
       shown: data.length,
@@ -183,8 +182,8 @@ export const listAppointmentsTool = tool(
       "resultados. Filtros opcionales: rango de fechas, estado y paciente (nombre o DNI). " +
       "Para '¿cuántos turnos...?' en un período usá el campo total.",
     schema: z.object({
-      from: dateKey.describe("Desde (inclusive), AAAA-MM-DD"),
-      to: dateKey.describe("Hasta (inclusive), AAAA-MM-DD"),
+      from: dateKey.describe("Desde (inclusive): solo la fecha AAAA-MM-DD"),
+      to: dateKey.describe("Hasta (inclusive): solo la fecha AAAA-MM-DD"),
       status: z
         .enum([...APPOINTMENT_STATUSES, "active", "all"])
         .nullish()

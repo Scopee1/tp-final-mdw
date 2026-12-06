@@ -15,6 +15,7 @@ import { EditHealthInsurance, NewHealthInsurance } from "../pages/admin/HealthIn
 import { AdminPatients } from "../pages/admin/AdminPatients";
 import { EditPatient, NewPatient } from "../pages/admin/PatientEditor";
 import { PatientDetail } from "../pages/admin/PatientDetail";
+import { AdminUsers } from "../pages/admin/AdminUsers";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
               { path: "obras-sociales", element: <AdminHealthInsurances /> },
               { path: "obras-sociales/nueva", element: <NewHealthInsurance /> },
               { path: "obras-sociales/:id/editar", element: <EditHealthInsurance /> },
+              { path: "usuarios", element: <AdminUsers /> },
             ],
           },
         ],

@@ -19,5 +19,8 @@ export const AdminNav = () => (
     <NavLink to="/admin/obras-sociales" className={tabClass}>
       Obras sociales
     </NavLink>
+    <NavLink to="/admin/usuarios" className={tabClass}>
+      Usuarios
+    </NavLink>
   </nav>
 );

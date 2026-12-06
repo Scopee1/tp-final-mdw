@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, Navigate, useNavigate } from "react-router";
 import { AuthCard } from "../components/AuthCard";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { Alert } from "../components/ui/Alert";
 import { FormField } from "../components/ui/FormField";
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -48,6 +49,7 @@ export const Register = () => {
       }
     >
       {serverError && <Alert>{serverError}</Alert>}
+      <GoogleSignInButton redirectTo="/" />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField label="Nombre" htmlFor="name" error={errors.name?.message}>
           <input id="name" autoComplete="name" className="input" aria-invalid={Boolean(errors.name)} {...register("name")} />

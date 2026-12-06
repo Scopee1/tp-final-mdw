@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { AuthCard } from "../components/AuthCard";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { Alert } from "../components/ui/Alert";
 import { FormField } from "../components/ui/FormField";
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -15,7 +16,11 @@ export const Login = () => {
   const location = useLocation();
   const { user, isPending } = useCurrentUser();
   const redirectTo = (location.state as { from?: string } | null)?.from ?? "/";
-  const [serverError, setServerError] = useState("");
+  // Si el ingreso con Google falla, Better Auth vuelve a /login?error=<codigo>.
+  const [searchParams] = useSearchParams();
+  const [serverError, setServerError] = useState(
+    searchParams.get("error") ? "No se pudo iniciar sesión con Google. Probá de nuevo o ingresá con tu email." : "",
+  );
 
   const {
     register,
@@ -38,7 +43,7 @@ export const Login = () => {
   return (
     <AuthCard
       title="Ingresar"
-      subtitle="Entrá con tu email y contraseña."
+      subtitle="Entrá con tu cuenta de Google o con tu email y contraseña."
       footer={
         <>
           ¿No tenés cuenta?{" "}
@@ -49,6 +54,7 @@ export const Login = () => {
       }
     >
       {serverError && <Alert>{serverError}</Alert>}
+      <GoogleSignInButton redirectTo={redirectTo} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField label="Email" htmlFor="email" error={errors.email?.message}>
           <input

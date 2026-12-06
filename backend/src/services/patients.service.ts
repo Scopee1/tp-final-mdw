@@ -25,8 +25,11 @@ function buildFilter({ search, status }: ListPatientsInput): QueryFilter<IPatien
   const filter: QueryFilter<IPatientDocument> = {};
   if (status !== "all") filter.isActive = status === "active";
   if (search) {
-    const pattern = { $regex: escapeRegex(search), $options: "i" };
-    filter.$or = [{ firstName: pattern }, { lastName: pattern }, { dni: pattern }];
+    // Cada palabra tiene que aparecer en algun campo: "Lucía Fernández" encuentra nombre + apellido.
+    filter.$and = search.split(/\s+/).map((word) => {
+      const pattern = { $regex: escapeRegex(word), $options: "i" };
+      return { $or: [{ firstName: pattern }, { lastName: pattern }, { dni: pattern }] };
+    });
   }
   return filter;
 }

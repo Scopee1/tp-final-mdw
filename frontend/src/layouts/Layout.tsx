@@ -51,7 +51,7 @@ const UserMenu = () => {
 };
 
 export const Layout = () => {
-  const { isAdmin } = useCurrentUser();
+  const { user, isAdmin } = useCurrentUser();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -65,6 +65,11 @@ export const Layout = () => {
               <NavLink to="/" end className={navLinkClass}>
                 Inicio
               </NavLink>
+              {user && (
+                <NavLink to="/asistente" className={navLinkClass}>
+                  Asistente
+                </NavLink>
+              )}
               {isAdmin && (
                 <NavLink to="/admin" className={navLinkClass}>
                   Panel

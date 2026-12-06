@@ -41,6 +41,7 @@ Las contraseñas no se publican en el repositorio: se entregan junto con el TP. 
 | Autenticación | Better Auth (email y contraseña, plugin `admin` para roles) |
 | Frontend | React 19, Vite, TypeScript, React Router, React Hook Form, Zod |
 | Estado global | Redux Toolkit y RTK Query |
+| Asistente (agente LLM) | LangChain + Groq (`openai/gpt-oss-20b`, plan gratuito) |
 | Despliegue | Render (Web Service para el backend y Static Site para el frontend) |
 
 ## Arquitectura
@@ -133,6 +134,7 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
 |---|---|---|
 | `/` | Público | Calendario de turnos disponibles y cartilla de obras sociales |
 | `/login`, `/register` | Público | Ingreso y registro |
+| `/asistente` | Usuario logueado | Chat con el asistente (las herramientas dependen del rol) |
 | `/admin` | Admin | Resumen del día |
 | `/admin/turnos` | Admin | Agenda: alta, edición, cancelación y baja física |
 | `/admin/pacientes` | Admin | Pacientes, ficha con historia clínica y evoluciones |
@@ -168,6 +170,8 @@ El script es idempotente y se puede correr varias veces:
 | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas | `mongodb+srv://...` |
 | `BETTER_AUTH_SECRET` | Secreto para firmar las sesiones (uno distinto por entorno) | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `BETTER_AUTH_URL` | URL pública **del frontend** (el navegador llega a la API por `/api`) | `http://localhost:5173` |
+| `GROQ_API_KEY` | Key de Groq para el asistente (gratis en [console.groq.com/keys](https://console.groq.com/keys)). Sin ella, el resto de la API funciona y el chat responde 503 | `gsk_...` |
+| `GROQ_MODEL` | Opcional: modelo de Groq con *tool calling* | `openai/gpt-oss-20b` |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Usuario administrador que crea el seed | `admin@mentora.app` |
 | `SEED_USER_EMAIL` / `SEED_USER_PASSWORD` | Usuario común que crea el seed | `user@mentora.app` |
 
@@ -183,7 +187,7 @@ El repositorio incluye un [Blueprint](https://render.com/docs/blueprint-spec) (`
 Pasos:
 
 1. **MongoDB Atlas:** en *Network Access*, permitir `0.0.0.0/0` (Render no tiene IP fija).
-2. **Render:** *New → Blueprint*, elegir este repositorio y completar `MONGODB_URI` (`BETTER_AUTH_SECRET` se genera solo).
+2. **Render:** *New → Blueprint*, elegir este repositorio y completar `MONGODB_URI` y `GROQ_API_KEY` (`BETTER_AUTH_SECRET` se genera solo).
 3. Si Render asignó URLs distintas a `https://mentora-tp.onrender.com` y `https://mentora-tp-api.onrender.com` (por ejemplo, porque el nombre estaba tomado), actualizar `BETTER_AUTH_URL` en la API y el destino del rewrite `/api/*` en el Static Site.
 4. Crear los usuarios de prueba y los datos iniciales una sola vez, desde local: `npm run seed` con `MONGODB_URI` apuntando a la base de producción.
 
@@ -249,6 +253,34 @@ La historia clínica (antecedentes, alergias, medicación actual y diagnósticos
 ### Diagnósticos (`/api/diagnoses`) — solo admin
 
 Catálogo de solo lectura basado en el DSM-5 (con códigos CIE-10-MC), con búsqueda por código, nombre o categoría (`?search=`). Se carga con `npm run seed`.
+
+### Asistente (`/api/agent`)
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| POST | `/api/agent/chat` | Usuario logueado | Body `{ "message": "..." }` (máx. 500 caracteres). Responde con *Server-Sent Events*: `tool`, `token`, `done` o `error` |
+
+## Asistente (agente LLM)
+
+Chat en `/asistente` con un agente de LangChain (`createAgent`) sobre Groq. El modelo no accede a la base: decide qué **herramienta** llamar y el backend la ejecuta con los mismos services que usa la API REST. La respuesta llega por SSE, así que el texto aparece a medida que se genera.
+
+| Herramienta | Rol | Qué devuelve |
+|---|---|---|
+| `list_health_insurances` | user y admin | Obras sociales vigentes con copago y autorización previa |
+| `get_availability` | user y admin | Horarios libres por día, sin datos de quién ocupa los turnos |
+| `get_practice_stats` | admin | Resumen numérico: pacientes activos, pacientes por obra social, turnos de hoy y de la semana, turnos sin seña, ausentes y evoluciones del mes |
+| `list_appointments` | admin | Turnos por rango de fechas, estado o paciente, con el total |
+| `search_patients` | admin | Pacientes por nombre, apellido o DNI |
+| `get_patient_summary` | admin | Ficha resumida: diagnósticos, medicación, últimas 3 evoluciones y próximo turno |
+
+Decisiones de diseño:
+
+- **Las cantidades se calculan en MongoDB** (`countDocuments` y `aggregate` en `stats.service.ts`), no en el modelo: el agente recibe `{ "active": 3 }` en lugar de una lista para contar. Es más preciso y gasta menos tokens (el plan gratuito de Groq permite 8.000 tokens por minuto).
+- **Herramientas y prompt por rol:** el usuario común no recibe las herramientas del profesional. Además, cada herramienta de admin vuelve a verificar el rol de la sesión, porque el prompt guía al modelo pero no es una barrera de seguridad.
+- **Solo lectura:** el agente consulta; las altas y modificaciones se hacen desde el panel.
+- **Fechas resueltas en el backend:** el prompt incluye la fecha de hoy y las herramientas devuelven fechas ya formateadas en hora de Argentina.
+- **Límite de Groq:** si se supera el límite por minuto y Groq pide esperar pocos segundos, se reintenta solo; si no, el chat muestra un aviso.
+- **Privacidad:** al consultar una ficha, un extracto de las notas de sesión se envía a Groq. Con datos reales correspondería un modelo propio o anonimizar la información.
 
 ### Reglas de integridad
 

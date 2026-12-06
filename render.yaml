@@ -23,6 +23,11 @@ services:
       # URL publica del FRONT: el navegador llega a la API por el rewrite /api/* del Static Site.
       - key: BETTER_AUTH_URL
         value: https://mentora-tp.onrender.com
+      # Asistente: key gratis en https://console.groq.com/keys
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
 
   - type: web
     name: mentora-tp

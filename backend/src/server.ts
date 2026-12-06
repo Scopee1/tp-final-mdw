@@ -2,10 +2,12 @@ import "dotenv/config";
 import "./lib/zod-locale.js";
 import express, { NextFunction, Request, Response } from "express";
 import { toNodeHandler } from "better-auth/node";
+import swaggerUi from "swagger-ui-express";
 import { auth } from "./lib/auth.js";
 import apiRouter from "./routes/index.js";
 import { connectMongoDB } from "./config/db.js";
 import { sendError } from "./lib/http-error.js";
+import { swaggerDocument } from "./docs/swagger.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -18,6 +20,12 @@ app.use(express.json());
 app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok", uptimeSeconds: process.uptime(), timestamp: new Date().toISOString() });
 });
+
+// Documentacion Swagger 2.0: interfaz en /api/docs y especificacion en /api/docs.json.
+app.get("/api/docs.json", (_req: Request, res: Response) => {
+  res.json(swaggerDocument);
+});
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument, { customSiteTitle: "Mentora API" }));
 
 app.use("/api", apiRouter);
 

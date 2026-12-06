@@ -6,6 +6,7 @@ import { Home } from "../pages/Home";
 import { Login } from "../pages/Login";
 import { Register } from "../pages/Register";
 import { NotFound } from "../pages/NotFound";
+import { Assistant } from "../pages/Assistant";
 import { AdminHome } from "../pages/admin/AdminHome";
 import { AdminAppointments } from "../pages/admin/AdminAppointments";
 import { EditAppointment, NewAppointment } from "../pages/admin/AppointmentEditor";
@@ -23,6 +24,11 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
+      {
+        // Cualquier usuario logueado: el backend decide que puede consultar segun el rol.
+        element: <ProtectedRoute />,
+        children: [{ path: "asistente", element: <Assistant /> }],
+      },
       {
         // Sin sesion -> /login. Con sesion pero sin rol admin -> pantalla "Sin permisos".
         element: <ProtectedRoute roles={["admin"]} />,

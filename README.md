@@ -195,6 +195,19 @@ El rewrite `/api/*` hace que el navegador vea la API en el mismo dominio que el 
 
 ## Endpoints
 
+### Documentación Swagger
+
+La especificación completa de la API (**Swagger 2.0**) se sirve desde el backend:
+
+| | Local | Producción |
+|---|---|---|
+| Interfaz (Swagger UI) | http://localhost:5173/api/docs | https://mentora-tp.onrender.com/api/docs |
+| Especificación JSON | http://localhost:5173/api/docs.json | https://mentora-tp.onrender.com/api/docs.json |
+
+Documenta los 31 endpoints (propios y los de Better Auth que usa la app) con parámetros, cuerpos, respuestas y códigos de error. La especificación está en `backend/src/docs/swagger.ts` y toma los límites de las mismas constantes que usa la validación. Para probar los endpoints protegidos con *Try it out*, iniciar sesión en la app en el mismo navegador: la cookie de sesión se envía sola.
+
+### Resumen
+
 | Método | Ruta | Descripción |
 |---|---|---|
 | `GET` | `/health` | Estado de la API |

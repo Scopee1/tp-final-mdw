@@ -127,7 +127,7 @@ Scripts de verificación: `npm run typecheck` en los dos proyectos, `npm run lin
 ## Frontend
 
 - **Sesión:** la maneja el cliente de Better Auth (`useSession`, `signIn`, `signUp`, `signOut`), no Redux. El hook `useCurrentUser` expone el usuario, el rol y `isAdmin`.
-- **Datos:** RTK Query con una API por recurso (`healthInsurancesApi`, `patientsApi`, `appointmentsApi`) sobre una instancia de axios con `baseURL: "/api"`. Las mutations invalidan los tags y los listados se actualizan solos.
+- **Datos:** RTK Query con una API por recurso (`healthInsurancesApi`, `patientsApi`, `appointmentsApi`) sobre una instancia de axios con `baseURL: "/api"`, y `usersApi` sobre el cliente admin de Better Auth (`queryFn`). Las mutations invalidan los tags y los listados se actualizan solos.
 - **Rutas protegidas:** `<ProtectedRoute roles={["admin"]} />` redirige a `/login` si no hay sesión y muestra "Acceso restringido" si el rol no alcanza.
 - **Formularios:** React Hook Form + Zod. Si el backend rechaza un campo, el mensaje se muestra en ese input.
 - **Estilos:** Tailwind CSS 4 (`@tailwindcss/vite`).

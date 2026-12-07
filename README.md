@@ -139,6 +139,7 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
 | `/admin/turnos` | Admin | Agenda: alta, edición, cancelación y baja física |
 | `/admin/pacientes` | Admin | Pacientes, ficha con historia clínica y evoluciones |
 | `/admin/obras-sociales` | Admin | ABM de coberturas con baja lógica y física |
+| `/admin/usuarios` | Admin | Usuarios: cambio de rol y sesiones activas (ver y revocar) |
 
 ## Autenticación y roles
 
@@ -150,6 +151,14 @@ La autenticación usa [Better Auth](https://www.better-auth.com/) con email y co
 | `admin` | Con `npm run seed` (no hay registro público de administradores) | Acceso al panel de administración y a todas las operaciones de escritura |
 
 Las rutas protegidas usan dos middlewares: `authMiddleware` responde **401** si no hay sesión y `requireRole("admin")` responde **403** si el rol no alcanza.
+
+### Panel de usuarios y sesiones (`/admin/usuarios`)
+
+Usa los endpoints del plugin `admin` de Better Auth (`/api/auth/admin/*`), que verifican en el servidor que quien llama sea admin (un `user` recibe 403). En el frontend se consumen desde `usersApi`, con RTK Query como el resto de los recursos.
+
+- **Listar usuarios** con búsqueda por email y paginación.
+- **Cambiar el rol** (`user` ↔ `admin`) con confirmación. Nadie puede cambiar su propio rol: lo impide el panel y también un *hook* de Better Auth en el backend, para que el consultorio no se quede sin administrador.
+- **Ver las sesiones activas** de cada usuario (dispositivo, IP, inicio y vencimiento) y **revocarlas** de a una o todas juntas. La sesión se borra de la base, así que el próximo pedido de ese navegador ya responde 401: a diferencia de un JWT, no hay que esperar a que venza.
 
 ### Datos iniciales (`npm run seed`)
 

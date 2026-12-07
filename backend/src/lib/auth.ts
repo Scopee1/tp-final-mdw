@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { admin } from "better-auth/plugins";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { MongoClient } from "mongodb";
 import { requireEnv } from "./require-env.js";
 
@@ -23,7 +24,19 @@ export const auth = betterAuth({
   advanced: {
     ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
   },
-  // admin(): agrega user.role ("user" por defecto) y los endpoints /api/auth/admin/*.
+  // El panel de usuarios no deja cambiarse el rol a uno mismo, pero la regla va tambien aca: si el
+  // unico admin se quita el rol, nadie podria volver a entrar al panel.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/admin/set-role") return;
+      const session = await getSessionFromCtx(ctx);
+      if (session && ctx.body?.userId === session.user.id) {
+        throw new APIError("BAD_REQUEST", { message: "No podés cambiar tu propio rol" });
+      }
+    }),
+  },
+  // admin(): agrega user.role ("user" por defecto) y los endpoints /api/auth/admin/*
+  // (listar usuarios, cambiar roles, listar y revocar sesiones) que usa el panel de usuarios.
   plugins: [admin({ defaultRole: "user", adminRoles: ["admin"] })],
 });
 

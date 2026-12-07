@@ -1,4 +1,5 @@
 import { Response } from "express";
+import { isDuplicateKeyError } from "./is-duplicate-key-error.js";
 
 export function sendError(res: Response, status: number, message: string, details?: unknown): void {
   res.status(status).json({ success: false, error: details ? { message, details } : { message } });
@@ -14,12 +15,6 @@ export class HttpError extends Error {
     super(message);
     this.name = "HttpError";
   }
-}
-
-const DUPLICATE_KEY_CODE = 11000;
-
-function isDuplicateKeyError(error: unknown): boolean {
-  return typeof error === "object" && error !== null && (error as { code?: number }).code === DUPLICATE_KEY_CODE;
 }
 
 // Errores "esperables" que comparten todos los controllers. Devuelve false si no lo reconoce

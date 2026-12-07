@@ -36,13 +36,3 @@ export function ageFrom(birthDate: Date, now = new Date()): number {
   if (beforeBirthday) age--;
   return age;
 }
-
-// Los modelos suelen mandar null o "" en los parametros opcionales que no usan. Groq valida el
-// pedido contra el JSON Schema en su servidor, por eso los opcionales de las tools son .nullish()
-// y aca se descartan los vacios antes de pasarlos a los schemas de la API.
-type Cleaned<T> = { [K in keyof T]?: Exclude<T[K], null> };
-
-export function withoutNulls<T extends Record<string, unknown>>(args: T): Cleaned<T> {
-  const isEmpty = (value: unknown) => value === null || value === undefined || value === "";
-  return Object.fromEntries(Object.entries(args).filter(([, value]) => !isEmpty(value))) as Cleaned<T>;
-}

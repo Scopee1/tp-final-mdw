@@ -9,7 +9,8 @@ import * as appointmentsService from "../../services/appointments.service.js";
 import { listHealthInsurancesSchema } from "../../schemas/healthInsurance.schema.js";
 import { availabilitySchema } from "../../schemas/appointment.schema.js";
 import { APPOINTMENT_LIMITS } from "../../constants/appointment.constants.js";
-import { formatDateKey, formatTime, withoutNulls } from "../format.js";
+import { formatDateKey, formatTime } from "../format.js";
+import { withoutNulls } from "./without-nulls.js";
 
 const MAX_RESULTS = 20;
 

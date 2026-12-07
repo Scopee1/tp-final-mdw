@@ -38,7 +38,7 @@ Las contraseñas no se publican en el repositorio: se entregan junto con el TP. 
 |---|---|
 | Backend | Node.js, Express 5, TypeScript, Mongoose, Zod |
 | Base de datos | MongoDB Atlas |
-| Autenticación | Better Auth (email y contraseña, plugin `admin` para roles) |
+| Autenticación | Better Auth (email y contraseña, Google, plugin `admin` para roles) |
 | Frontend | React 19, Vite, TypeScript, React Router, React Hook Form, Zod |
 | Estado global | Redux Toolkit y RTK Query |
 | Asistente (agente LLM) | LangChain + Groq (`openai/gpt-oss-20b`, plan gratuito) |
@@ -160,6 +160,19 @@ Usa los endpoints del plugin `admin` de Better Auth (`/api/auth/admin/*`), que v
 - **Cambiar el rol** (`user` ↔ `admin`) con confirmación. Nadie puede cambiar su propio rol: lo impide el panel y también un *hook* de Better Auth en el backend, para que el consultorio no se quede sin administrador.
 - **Ver las sesiones activas** de cada usuario (dispositivo, IP, inicio y vencimiento) y **revocarlas** de a una o todas juntas. La sesión se borra de la base, así que el próximo pedido de ese navegador ya responde 401: a diferencia de un JWT, no hay que esperar a que venza.
 
+### Inicio de sesión con Google
+
+Botón **Continuar con Google** en `/login` y `/register` (`signIn.social` de Better Auth). La primera vez se crea la cuenta con rol `user`; si ya existía una cuenta con el mismo email, se vinculan (Google solo entrega emails verificados).
+
+Configuración en [Google Auth Platform](https://console.cloud.google.com/auth/overview), con la aplicación en modo **External / In production** para que cualquier cuenta de Google pueda ingresar:
+
+| | Orígenes de JavaScript autorizados | URI de redireccionamiento autorizados |
+|---|---|---|
+| Local | `http://localhost:5173` | `http://localhost:5173/api/auth/callback/google` |
+| Render | `https://mentora-tp.onrender.com` | `https://mentora-tp.onrender.com/api/auth/callback/google` |
+
+El callback usa la URL del **frontend** (`BETTER_AUTH_URL`) porque el navegador llega a la API por el proxy `/api`: así la cookie de sesión queda en el mismo dominio que la app.
+
 ### Datos iniciales (`npm run seed`)
 
 El script es idempotente y se puede correr varias veces:
@@ -179,6 +192,7 @@ El script es idempotente y se puede correr varias veces:
 | `MONGODB_URI` | Cadena de conexión de MongoDB Atlas | `mongodb+srv://...` |
 | `BETTER_AUTH_SECRET` | Secreto para firmar las sesiones (uno distinto por entorno) | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `BETTER_AUTH_URL` | URL pública **del frontend** (el navegador llega a la API por `/api`) | `http://localhost:5173` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Credencial OAuth de Google para "Continuar con Google" (opcional: sin ellas el botón muestra un aviso) | `123-abc.apps.googleusercontent.com` |
 | `GROQ_API_KEY` | Key de Groq para el asistente (gratis en [console.groq.com/keys](https://console.groq.com/keys)). Sin ella, el resto de la API funciona y el chat responde 503 | `gsk_...` |
 | `GROQ_MODEL` | Opcional: modelo de Groq con *tool calling* | `openai/gpt-oss-20b` |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | Usuario administrador que crea el seed | `admin@mentora.app` |
@@ -196,7 +210,7 @@ El repositorio incluye un [Blueprint](https://render.com/docs/blueprint-spec) (`
 Pasos:
 
 1. **MongoDB Atlas:** en *Network Access*, permitir `0.0.0.0/0` (Render no tiene IP fija).
-2. **Render:** *New → Blueprint*, elegir este repositorio y completar `MONGODB_URI` y `GROQ_API_KEY` (`BETTER_AUTH_SECRET` se genera solo).
+2. **Render:** *New → Blueprint*, elegir este repositorio y completar `MONGODB_URI`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GROQ_API_KEY` (`BETTER_AUTH_SECRET` se genera solo).
 3. Si Render asignó URLs distintas a `https://mentora-tp.onrender.com` y `https://mentora-tp-api.onrender.com` (por ejemplo, porque el nombre estaba tomado), actualizar `BETTER_AUTH_URL` en la API y el destino del rewrite `/api/*` en el Static Site.
 4. Crear los usuarios de prueba y los datos iniciales una sola vez, desde local: `npm run seed` con `MONGODB_URI` apuntando a la base de producción.
 

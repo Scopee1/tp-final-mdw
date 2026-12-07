@@ -10,6 +10,15 @@ const MIN_PASSWORD_LENGTH = 8;
 // Better Auth usa el driver nativo; pasar `client` habilita transacciones (Atlas es replica set).
 const client = new MongoClient(requireEnv("MONGODB_URI"));
 
+// Login con Google: opcional. Sin las dos variables el resto de la autenticacion funciona igual
+// y el boton de Google responde con un error controlado.
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+const google =
+  googleClientId && googleClientSecret
+    ? { clientId: googleClientId, clientSecret: googleClientSecret, prompt: "select_account" as const }
+    : undefined;
+
 export const auth = betterAuth({
   // La URL del FRONT: /api llega al back a traves del proxy de Vite o del rewrite de Render.
   baseURL: requireEnv("BETTER_AUTH_URL"),
@@ -18,6 +27,14 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
+  },
+  // Callback de Google: <BETTER_AUTH_URL>/api/auth/callback/google (la URL del front, por el proxy).
+  // Las cuentas nuevas reciben el rol "user" (defaultRole del plugin admin).
+  socialProviders: google ? { google } : {},
+  // Si alguien registrado con email y contraseña entra con Google usando el mismo email, se unen
+  // las cuentas en vez de fallar. Es seguro porque Google solo entrega emails verificados.
+  account: {
+    accountLinking: { trustedProviders: ["google"] },
   },
   // En Render el pedido llega a traves de proxies: la IP real del cliente viene en x-forwarded-for.
   // Sin esto el rate limit de login seria un unico contador compartido por todos los usuarios.

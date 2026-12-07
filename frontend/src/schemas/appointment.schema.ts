@@ -7,7 +7,12 @@ import {
   CLOSING_MINUTE,
   WORKING_WEEKDAYS,
 } from "../constants/appointment";
-import { clinicDateTimeToIso, toClinicDateKey, toClinicTime, weekdayOfKey } from "../lib/clinic-time";
+import {
+  clinicDateTimeToIso,
+  toClinicDateKey,
+  toClinicTime,
+  weekdayOfKey,
+} from "../lib/clinic-time";
 import type { Appointment, AppointmentInput } from "../types/appointment";
 
 const DEFAULT_DURATION = 60;
@@ -23,20 +28,35 @@ export const appointmentSchema = z
     patient: z.string().min(1, "Elegí un paciente"),
     date: z.iso
       .date({ error: "Elegí la fecha" })
-      .refine((value) => WORKING_WEEKDAYS.includes(weekdayOfKey(value)), "Se atiende de lunes a viernes"),
+      .refine(
+        (value) => WORKING_WEEKDAYS.includes(weekdayOfKey(value)),
+        "Se atiende de lunes a viernes",
+      ),
     time: z.string().min(1, "Elegí el horario"),
     durationMinutes: z
       .number({ error: "Elegí la duración" })
-      .refine((value) => (APPOINTMENT_DURATIONS as readonly number[]).includes(value), "Duración no válida"),
+      .refine(
+        (value) => (APPOINTMENT_DURATIONS as readonly number[]).includes(value),
+        "Duración no válida",
+      ),
     modality: z.enum(APPOINTMENT_MODALITIES, { error: "Elegí la modalidad" }),
     status: z.enum(APPOINTMENT_STATUSES),
     depositPaid: z.boolean(),
-    notes: z.string().trim().max(APPOINTMENT_NOTES_MAX_LENGTH, `Las notas no pueden superar ${APPOINTMENT_NOTES_MAX_LENGTH} caracteres`),
+    notes: z
+      .string()
+      .trim()
+      .max(
+        APPOINTMENT_NOTES_MAX_LENGTH,
+        `Las notas no pueden superar ${APPOINTMENT_NOTES_MAX_LENGTH} caracteres`,
+      ),
   })
-  .refine((values) => !values.time || minutesOf(values.time) + values.durationMinutes <= CLOSING_MINUTE, {
-    error: "El turno debe terminar antes de las 18 hs",
-    path: ["time"],
-  });
+  .refine(
+    (values) => !values.time || minutesOf(values.time) + values.durationMinutes <= CLOSING_MINUTE,
+    {
+      error: "El turno debe terminar antes de las 18 hs",
+      path: ["time"],
+    },
+  );
 
 export type AppointmentFormValues = z.infer<typeof appointmentSchema>;
 
@@ -64,6 +84,10 @@ export function toAppointmentFormValues(appointment: Appointment): AppointmentFo
   };
 }
 
-export function toAppointmentInput({ date, time, ...values }: AppointmentFormValues): AppointmentInput {
+export function toAppointmentInput({
+  date,
+  time,
+  ...values
+}: AppointmentFormValues): AppointmentInput {
   return { ...values, startsAt: clinicDateTimeToIso(date, time) };
 }

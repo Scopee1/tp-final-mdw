@@ -6,8 +6,18 @@ import { useGetAppointmentsQuery } from "../../store/appointmentsApi";
 import { useGetHealthInsurancesQuery } from "../../store/healthInsurancesApi";
 import { useGetPatientsQuery } from "../../store/patientsApi";
 
-const SummaryCard = ({ label, value, to, linkLabel }: { label: string; value?: number; to: string; linkLabel: string }) => (
-  <div className="card flex flex-col gap-2">
+const SummaryCard = ({
+  label,
+  value,
+  to,
+  linkLabel,
+}: {
+  label: string;
+  value?: number;
+  to: string;
+  linkLabel: string;
+}) => (
+  <div className="flex flex-col gap-2 card">
     <p className="text-sm text-slate-500">{label}</p>
     <p className="font-display text-4xl font-bold text-slate-900">{value ?? "…"}</p>
     <Link to={to} className="text-sm font-medium text-teal-700 hover:underline">
@@ -26,10 +36,23 @@ export const AdminHome = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={`Hola, ${user?.name ?? ""}`} description="Gestioná los turnos, los pacientes y las coberturas del consultorio." />
+      <PageHeader
+        title={`Hola, ${user?.name ?? ""}`}
+        description="Gestioná los turnos, los pacientes y las coberturas del consultorio."
+      />
       <div className="grid gap-4 sm:grid-cols-3">
-        <SummaryCard label="Turnos de hoy" value={todayAppointments?.meta.total} to="/admin/turnos" linkLabel="Ver agenda" />
-        <SummaryCard label="Pacientes activos" value={patients?.meta.total} to="/admin/pacientes" linkLabel="Ver pacientes" />
+        <SummaryCard
+          label="Turnos de hoy"
+          value={todayAppointments?.meta.total}
+          to="/admin/turnos"
+          linkLabel="Ver agenda"
+        />
+        <SummaryCard
+          label="Pacientes activos"
+          value={patients?.meta.total}
+          to="/admin/pacientes"
+          linkLabel="Ver pacientes"
+        />
         <SummaryCard
           label="Coberturas activas"
           value={healthInsurances?.meta.total}

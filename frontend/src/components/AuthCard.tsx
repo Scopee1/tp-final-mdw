@@ -15,7 +15,7 @@ export const AuthCard = ({ title, subtitle, children, footer }: AuthCardProps) =
       <Link to="/" className="text-center text-2xl">
         <Brand />
       </Link>
-      <div className="card flex flex-col gap-6">
+      <div className="flex flex-col gap-6 card">
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
           <p className="text-sm text-slate-500">{subtitle}</p>

@@ -11,7 +11,15 @@ interface ConfirmDialogProps {
 }
 
 // Modal nativo <dialog>: showModal() bloquea el resto de la pagina y Esc lo cierra.
-export const ConfirmDialog = ({ open, title, children, confirmLabel, isLoading = false, onConfirm, onCancel }: ConfirmDialogProps) => {
+export const ConfirmDialog = ({
+  open,
+  title,
+  children,
+  confirmLabel,
+  isLoading = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

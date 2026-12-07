@@ -27,16 +27,27 @@ export const patientsApi = createApi({
       query: (data) => ({ url: "/patients", method: "POST", data }),
       invalidatesTags: ["Patients"],
     }),
-    updatePatient: build.mutation<Patient, { id: string; values: Partial<PatientInput> & { isActive?: boolean } }>({
+    updatePatient: build.mutation<
+      Patient,
+      { id: string; values: Partial<PatientInput> & { isActive?: boolean } }
+    >({
       query: ({ id, values }) => ({ url: `/patients/${id}`, method: "PATCH", data: values }),
       invalidatesTags: ["Patients"],
     }),
     deletePatient: build.mutation<Patient | null, { id: string; hard: boolean }>({
-      query: ({ id, hard }) => ({ url: `/patients/${id}`, method: "DELETE", params: hard ? { hard: true } : {} }),
+      query: ({ id, hard }) => ({
+        url: `/patients/${id}`,
+        method: "DELETE",
+        params: hard ? { hard: true } : {},
+      }),
       invalidatesTags: ["Patients"],
     }),
     addEvolution: build.mutation<Patient, { patientId: string; evolution: EvolutionInput }>({
-      query: ({ patientId, evolution }) => ({ url: `/patients/${patientId}/evolutions`, method: "POST", data: evolution }),
+      query: ({ patientId, evolution }) => ({
+        url: `/patients/${patientId}/evolutions`,
+        method: "POST",
+        data: evolution,
+      }),
       invalidatesTags: ["Patients"],
     }),
     // Catalogo DSM-5 (solo lectura): se usa en el buscador de diagnosticos de la historia clinica.

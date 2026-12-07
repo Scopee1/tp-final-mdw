@@ -18,7 +18,12 @@ interface AuthResult<T> {
 
 function toResult<T>({ data, error }: AuthResult<T>): { data: T } | { error: ApiError } {
   if (error || data === null) {
-    return { error: { status: error?.status, message: error?.message ?? "No se pudo completar la operación" } };
+    return {
+      error: {
+        status: error?.status,
+        message: error?.message ?? "No se pudo completar la operación",
+      },
+    };
   }
   return { data };
 }
@@ -37,14 +42,19 @@ export const usersApi = createApi({
               offset: (page - 1) * limit,
               sortBy: "createdAt",
               sortDirection: "desc",
-              ...(search ? { searchField: "email", searchOperator: "contains", searchValue: search } : {}),
+              ...(search
+                ? { searchField: "email", searchOperator: "contains", searchValue: search }
+                : {}),
             },
           }),
         );
         if ("error" in result) return result;
         const { users, total } = result.data;
         return {
-          data: { data: users as AdminUser[], meta: { total, page, limit, totalPages: Math.ceil(total / limit) } },
+          data: {
+            data: users as AdminUser[],
+            meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+          },
         };
       },
       providesTags: ["Users"],

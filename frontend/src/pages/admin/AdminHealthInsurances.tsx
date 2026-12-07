@@ -50,13 +50,22 @@ export const AdminHealthInsurances = () => {
     setNotice(
       "error" in result
         ? { tone: "error", text: errorMessage(result.error) }
-        : { tone: "success", text: hard ? `"${item.name}" se eliminó definitivamente.` : `"${item.name}" se dio de baja.` },
+        : {
+            tone: "success",
+            text: hard
+              ? `"${item.name}" se eliminó definitivamente.`
+              : `"${item.name}" se dio de baja.`,
+          },
     );
   };
 
   const reactivate = async (item: HealthInsurance) => {
     const result = await updateHealthInsurance({ id: item._id, values: { isActive: true } });
-    setNotice("error" in result ? { tone: "error", text: errorMessage(result.error) } : { tone: "success", text: `"${item.name}" se reactivó.` });
+    setNotice(
+      "error" in result
+        ? { tone: "error", text: errorMessage(result.error) }
+        : { tone: "success", text: `"${item.name}" se reactivó.` },
+    );
   };
 
   const items = data?.data ?? [];
@@ -119,23 +128,40 @@ export const AdminHealthInsurances = () => {
             <td className="px-4 py-3">{item.requiresAuthorization ? "Sí" : "No"}</td>
             <td className="px-4 py-3">{formatDate(item.agreementDate)}</td>
             <td className="px-4 py-3">
-              <StatusBadge tone={item.isActive ? "success" : "neutral"}>{item.isActive ? "Activa" : "De baja"}</StatusBadge>
+              <StatusBadge tone={item.isActive ? "success" : "neutral"}>
+                {item.isActive ? "Activa" : "De baja"}
+              </StatusBadge>
             </td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-2">
-                <Link to={`/admin/obras-sociales/${item._id}/editar`} className="btn-secondary btn-sm">
+                <Link
+                  to={`/admin/obras-sociales/${item._id}/editar`}
+                  className="btn-secondary btn-sm"
+                >
                   Editar
                 </Link>
                 {item.isActive ? (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => setPendingDeletion({ item, hard: false })}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setPendingDeletion({ item, hard: false })}
+                  >
                     Dar de baja
                   </button>
                 ) : (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => reactivate(item)}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => reactivate(item)}
+                  >
                     Reactivar
                   </button>
                 )}
-                <button type="button" className="btn-danger btn-sm" onClick={() => setPendingDeletion({ item, hard: true })}>
+                <button
+                  type="button"
+                  className="btn-danger btn-sm"
+                  onClick={() => setPendingDeletion({ item, hard: true })}
+                >
                   Eliminar
                 </button>
               </div>
@@ -156,12 +182,13 @@ export const AdminHealthInsurances = () => {
       >
         {pendingDeletion?.hard ? (
           <p>
-            Vas a eliminar <strong>{pendingDeletion.item.name}</strong> de la base de datos. Solo es posible si ningún paciente la
-            tiene asignada. Esta acción no se puede deshacer.
+            Vas a eliminar <strong>{pendingDeletion.item.name}</strong> de la base de datos. Solo es
+            posible si ningún paciente la tiene asignada. Esta acción no se puede deshacer.
           </p>
         ) : (
           <p>
-            <strong>{pendingDeletion?.item.name}</strong> dejará de aparecer en la cartilla pública. Podés reactivarla más adelante.
+            <strong>{pendingDeletion?.item.name}</strong> dejará de aparecer en la cartilla pública.
+            Podés reactivarla más adelante.
           </p>
         )}
       </ConfirmDialog>

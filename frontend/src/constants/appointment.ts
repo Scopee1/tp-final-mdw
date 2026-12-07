@@ -10,10 +10,11 @@ export const APPOINTMENT_STATUS_LABELS: Record<(typeof APPOINTMENT_STATUSES)[num
   cancelled: "Cancelado",
 };
 
-export const APPOINTMENT_MODALITY_LABELS: Record<(typeof APPOINTMENT_MODALITIES)[number], string> = {
-  presencial: "Presencial",
-  virtual: "Virtual",
-};
+export const APPOINTMENT_MODALITY_LABELS: Record<(typeof APPOINTMENT_MODALITIES)[number], string> =
+  {
+    presencial: "Presencial",
+    virtual: "Virtual",
+  };
 
 export const APPOINTMENT_NOTES_MAX_LENGTH = 500;
 

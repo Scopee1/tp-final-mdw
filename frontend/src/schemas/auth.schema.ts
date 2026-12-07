@@ -9,11 +9,17 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2, { error: "El nombre tiene que tener al menos 2 caracteres" }).max(80),
+    name: z
+      .string()
+      .trim()
+      .min(2, { error: "El nombre tiene que tener al menos 2 caracteres" })
+      .max(80),
     email: z.email({ error: "El email no tiene un formato válido" }).trim().toLowerCase(),
     password: z
       .string()
-      .min(MIN_PASSWORD_LENGTH, { error: `La contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres` })
+      .min(MIN_PASSWORD_LENGTH, {
+        error: `La contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres`,
+      })
       .max(128),
     confirmPassword: z.string(),
   })

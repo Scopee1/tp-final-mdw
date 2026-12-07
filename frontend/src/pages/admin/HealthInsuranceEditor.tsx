@@ -40,7 +40,11 @@ export const NewHealthInsurance = () => {
 
   return (
     <EditorShell title="Nueva obra social">
-      <HealthInsuranceForm defaultValues={emptyHealthInsuranceForm} submitLabel="Crear obra social" onSubmit={handleSubmit} />
+      <HealthInsuranceForm
+        defaultValues={emptyHealthInsuranceForm}
+        submitLabel="Crear obra social"
+        onSubmit={handleSubmit}
+      />
     </EditorShell>
   );
 };
@@ -63,7 +67,11 @@ export const EditHealthInsurance = () => {
   return (
     <EditorShell title={item ? `Editar ${item.name}` : "Editar obra social"}>
       {item ? (
-        <HealthInsuranceForm defaultValues={toHealthInsuranceFormValues(item)} submitLabel="Guardar cambios" onSubmit={handleSubmit} />
+        <HealthInsuranceForm
+          defaultValues={toHealthInsuranceFormValues(item)}
+          submitLabel="Guardar cambios"
+          onSubmit={handleSubmit}
+        />
       ) : (
         <Alert>{errorMessage(error)}</Alert>
       )}

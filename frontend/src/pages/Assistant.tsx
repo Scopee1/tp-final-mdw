@@ -72,7 +72,9 @@ export const Assistant = () => {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const updateAssistant = (append: string) =>
-    setMessages((prev) => prev.map((m, i) => (i === prev.length - 1 ? { ...m, text: m.text + append } : m)));
+    setMessages((prev) =>
+      prev.map((m, i) => (i === prev.length - 1 ? { ...m, text: m.text + append } : m)),
+    );
 
   const send = async (text: string) => {
     const message = text.trim();
@@ -81,7 +83,11 @@ export const Assistant = () => {
     setInput("");
     setError(null);
     setStatus("Pensando…");
-    setMessages((prev) => [...prev, { role: "user", text: message }, { role: "assistant", text: "" }]);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: message },
+      { role: "assistant", text: "" },
+    ]);
 
     const abort = new AbortController();
     abortRef.current = abort;
@@ -102,7 +108,8 @@ export const Assistant = () => {
 
       await readSSE(response, ({ event, data }) => {
         const payload = data as StreamPayload;
-        if (event === "tool" && payload.name) setStatus(TOOL_LABELS[payload.name] ?? "Consultando…");
+        if (event === "tool" && payload.name)
+          setStatus(TOOL_LABELS[payload.name] ?? "Consultando…");
         if (event === "token" && payload.text) {
           setStatus(null);
           updateAssistant(payload.text);
@@ -110,10 +117,13 @@ export const Assistant = () => {
         if (event === "error") setError(payload.message ?? "El asistente no pudo responder");
       });
     } catch (err) {
-      if (!abort.signal.aborted) setError(err instanceof Error ? err.message : "El asistente no pudo responder");
+      if (!abort.signal.aborted)
+        setError(err instanceof Error ? err.message : "El asistente no pudo responder");
     } finally {
       // Si no llego texto (error o cancelacion), se saca la burbuja vacia del asistente.
-      setMessages((prev) => prev.filter((m, i) => !(i === prev.length - 1 && m.role === "assistant" && !m.text)));
+      setMessages((prev) =>
+        prev.filter((m, i) => !(i === prev.length - 1 && m.role === "assistant" && !m.text)),
+      );
       setStatus(null);
       abortRef.current = null;
     }
@@ -135,13 +145,20 @@ export const Assistant = () => {
         }
       />
 
-      <section className="card flex flex-col gap-4">
+      <section className="flex flex-col gap-4 card">
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-slate-500">Hola {user?.name}, podés empezar con alguna de estas preguntas:</p>
+            <p className="text-sm text-slate-500">
+              Hola {user?.name}, podés empezar con alguna de estas preguntas:
+            </p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS[isAdmin ? "admin" : "user"].map((suggestion) => (
-                <button key={suggestion} type="button" className="btn-secondary btn-sm" onClick={() => void send(suggestion)}>
+                <button
+                  key={suggestion}
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => void send(suggestion)}
+                >
                   {suggestion}
                 </button>
               ))}
@@ -151,7 +168,10 @@ export const Assistant = () => {
           <ul className="flex flex-col gap-3" aria-live="polite">
             {messages.map((m, i) =>
               m.role === "user" ? (
-                <li key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-teal-700 px-4 py-2 text-sm text-white">
+                <li
+                  key={i}
+                  className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-teal-700 px-4 py-2 text-sm text-white"
+                >
                   {m.text}
                 </li>
               ) : (
@@ -161,7 +181,7 @@ export const Assistant = () => {
                 >
                   {m.text ? <Markdown remarkPlugins={[remarkGfm]}>{m.text}</Markdown> : "…"}
                 </li>
-              )
+              ),
             )}
           </ul>
         )}
@@ -184,7 +204,11 @@ export const Assistant = () => {
             autoComplete="off"
           />
           {loading ? (
-            <button type="button" className="btn-secondary" onClick={() => abortRef.current?.abort()}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => abortRef.current?.abort()}
+            >
               Cancelar
             </button>
           ) : (

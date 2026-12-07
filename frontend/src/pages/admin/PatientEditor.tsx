@@ -4,12 +4,31 @@ import { PatientForm } from "../../components/admin/PatientForm";
 import { Alert } from "../../components/ui/Alert";
 import { Loader } from "../../components/ui/Loader";
 import { errorMessage, type ApiError } from "../../lib/api";
-import { emptyPatientForm, toPatientFormValues, toPatientInput, type PatientFormValues } from "../../schemas/patient.schema";
-import { useCreatePatientMutation, useGetPatientByIdQuery, useUpdatePatientMutation } from "../../store/patientsApi";
+import {
+  emptyPatientForm,
+  toPatientFormValues,
+  toPatientInput,
+  type PatientFormValues,
+} from "../../schemas/patient.schema";
+import {
+  useCreatePatientMutation,
+  useGetPatientByIdQuery,
+  useUpdatePatientMutation,
+} from "../../store/patientsApi";
 
 const LIST_PATH = "/admin/pacientes";
 
-const EditorShell = ({ title, backTo, backLabel, children }: { title: string; backTo: string; backLabel: string; children: ReactNode }) => (
+const EditorShell = ({
+  title,
+  backTo,
+  backLabel,
+  children,
+}: {
+  title: string;
+  backTo: string;
+  backLabel: string;
+  children: ReactNode;
+}) => (
   <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <Link to={backTo} className="text-sm text-slate-500 hover:text-slate-900">
       ← {backLabel}
@@ -32,7 +51,12 @@ export const NewPatient = () => {
 
   return (
     <EditorShell title="Nuevo paciente" backTo={LIST_PATH} backLabel="Volver a pacientes">
-      <PatientForm defaultValues={emptyPatientForm} submitLabel="Crear paciente" cancelTo={LIST_PATH} onSubmit={handleSubmit} />
+      <PatientForm
+        defaultValues={emptyPatientForm}
+        submitLabel="Crear paciente"
+        cancelTo={LIST_PATH}
+        onSubmit={handleSubmit}
+      />
     </EditorShell>
   );
 };

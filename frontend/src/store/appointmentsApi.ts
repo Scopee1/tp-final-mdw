@@ -1,5 +1,10 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import type { Appointment, AppointmentInput, AppointmentListParams, Availability } from "../types/appointment";
+import type {
+  Appointment,
+  AppointmentInput,
+  AppointmentListParams,
+  Availability,
+} from "../types/appointment";
 import type { Paginated } from "../types/pagination";
 import { axiosBaseQuery, cleanParams } from "./axiosBaseQuery";
 
@@ -25,13 +30,20 @@ export const appointmentsApi = createApi({
       query: (data) => ({ url: "/appointments", method: "POST", data }),
       invalidatesTags: ["Appointments", "Availability"],
     }),
-    updateAppointment: build.mutation<Appointment, { id: string; values: Partial<AppointmentInput> }>({
+    updateAppointment: build.mutation<
+      Appointment,
+      { id: string; values: Partial<AppointmentInput> }
+    >({
       query: ({ id, values }) => ({ url: `/appointments/${id}`, method: "PATCH", data: values }),
       invalidatesTags: ["Appointments", "Availability"],
     }),
     // hard: false -> cancela el turno (baja logica). hard: true -> lo borra.
     deleteAppointment: build.mutation<Appointment | null, { id: string; hard: boolean }>({
-      query: ({ id, hard }) => ({ url: `/appointments/${id}`, method: "DELETE", params: hard ? { hard: true } : {} }),
+      query: ({ id, hard }) => ({
+        url: `/appointments/${id}`,
+        method: "DELETE",
+        params: hard ? { hard: true } : {},
+      }),
       invalidatesTags: ["Appointments", "Availability"],
     }),
   }),

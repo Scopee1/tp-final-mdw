@@ -5,10 +5,17 @@ import { StatusBadge } from "../ui/StatusBadge";
 import { errorMessage } from "../../lib/api";
 import { describeUserAgent } from "../../lib/user-agent";
 import { useSession } from "../../lib/auth-client";
-import { useGetUserSessionsQuery, useRevokeAllSessionsMutation, useRevokeSessionMutation } from "../../store/usersApi";
+import {
+  useGetUserSessionsQuery,
+  useRevokeAllSessionsMutation,
+  useRevokeSessionMutation,
+} from "../../store/usersApi";
 import type { AdminUser, UserSession } from "../../types/user";
 
-const dateTimeFormatter = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
+const dateTimeFormatter = new Intl.DateTimeFormat("es-AR", {
+  dateStyle: "short",
+  timeStyle: "short",
+});
 const formatDateTime = (value: string | Date) => dateTimeFormatter.format(new Date(value));
 
 type PendingRevocation = { session: UserSession } | { all: true } | null;
@@ -48,7 +55,11 @@ export const UserSessions = ({ user }: { user: AdminUser }) => {
             : `${sessions.length} ${sessions.length === 1 ? "sesión activa" : "sesiones activas"}`}
         </p>
         {sessions.length > 0 && !isOwnUser && (
-          <button type="button" className="btn-danger btn-sm" onClick={() => setPending({ all: true })}>
+          <button
+            type="button"
+            className="btn-danger btn-sm"
+            onClick={() => setPending({ all: true })}
+          >
             Cerrar todas
           </button>
         )}
@@ -61,19 +72,27 @@ export const UserSessions = ({ user }: { user: AdminUser }) => {
           {sessions.map((session) => {
             const isCurrent = session.token === currentToken;
             return (
-              <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm">
+              <li
+                key={session.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm"
+              >
                 <div className="flex flex-col">
                   <span className="flex items-center gap-2 font-medium text-slate-800">
                     {describeUserAgent(session.userAgent)}
                     {isCurrent && <StatusBadge tone="info">Esta sesión</StatusBadge>}
                   </span>
                   <span className="text-xs text-slate-500">
-                    Inició {formatDateTime(session.createdAt)} · vence {formatDateTime(session.expiresAt)}
+                    Inició {formatDateTime(session.createdAt)} · vence{" "}
+                    {formatDateTime(session.expiresAt)}
                     {session.ipAddress ? ` · IP ${session.ipAddress}` : ""}
                   </span>
                 </div>
                 {!isCurrent && (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => setPending({ session })}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setPending({ session })}
+                  >
                     Revocar
                   </button>
                 )}
@@ -93,12 +112,14 @@ export const UserSessions = ({ user }: { user: AdminUser }) => {
       >
         {pending && "all" in pending ? (
           <p>
-            <strong>{user.name}</strong> va a quedar deslogueado en todos sus dispositivos y tendrá que volver a ingresar.
+            <strong>{user.name}</strong> va a quedar deslogueado en todos sus dispositivos y tendrá
+            que volver a ingresar.
           </p>
         ) : (
           <p>
-            La sesión de <strong>{user.name}</strong> en {describeUserAgent(pending?.session.userAgent)} se cierra de inmediato:
-            su próxima acción le va a pedir que vuelva a ingresar.
+            La sesión de <strong>{user.name}</strong> en{" "}
+            {describeUserAgent(pending?.session.userAgent)} se cierra de inmediato: su próxima
+            acción le va a pedir que vuelva a ingresar.
           </p>
         )}
       </ConfirmDialog>

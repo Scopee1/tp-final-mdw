@@ -29,7 +29,12 @@ export function toApiError(err: unknown): ApiError {
 
 // Para mostrar en un <Alert> el error de una query o mutation de RTK Query.
 export function errorMessage(error: unknown): string {
-  if (error && typeof error === "object" && "message" in error && typeof error.message === "string") {
+  if (
+    error &&
+    typeof error === "object" &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
     return error.message;
   }
   return "Ocurrió un error inesperado";

@@ -52,7 +52,13 @@ export const Register = () => {
       <GoogleSignInButton redirectTo="/" />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField label="Nombre" htmlFor="name" error={errors.name?.message}>
-          <input id="name" autoComplete="name" className="input" aria-invalid={Boolean(errors.name)} {...register("name")} />
+          <input
+            id="name"
+            autoComplete="name"
+            className="input"
+            aria-invalid={Boolean(errors.name)}
+            {...register("name")}
+          />
         </FormField>
         <FormField label="Email" htmlFor="email" error={errors.email?.message}>
           <input
@@ -64,7 +70,12 @@ export const Register = () => {
             {...register("email")}
           />
         </FormField>
-        <FormField label="Contraseña" htmlFor="password" error={errors.password?.message} hint="Mínimo 8 caracteres">
+        <FormField
+          label="Contraseña"
+          htmlFor="password"
+          error={errors.password?.message}
+          hint="Mínimo 8 caracteres"
+        >
           <input
             id="password"
             type="password"
@@ -74,7 +85,11 @@ export const Register = () => {
             {...register("password")}
           />
         </FormField>
-        <FormField label="Repetir contraseña" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
+        <FormField
+          label="Repetir contraseña"
+          htmlFor="confirmPassword"
+          error={errors.confirmPassword?.message}
+        >
           <input
             id="confirmPassword"
             type="password"

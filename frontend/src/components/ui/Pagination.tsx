@@ -9,7 +9,12 @@ export const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) 
 
   return (
     <nav aria-label="Paginación" className="flex items-center justify-center gap-3">
-      <button type="button" className="btn-secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+      <button
+        type="button"
+        className="btn-secondary"
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+      >
         ← Anterior
       </button>
       <span className="text-sm text-slate-500">

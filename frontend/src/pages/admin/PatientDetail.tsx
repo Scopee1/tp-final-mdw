@@ -11,7 +11,7 @@ import { useAddEvolutionMutation, useGetPatientByIdQuery } from "../../store/pat
 import type { EvolutionInput } from "../../types/patient";
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="card flex flex-col gap-4">
+  <section className="flex flex-col gap-4 card">
     <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
     {children}
   </section>
@@ -20,7 +20,9 @@ const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
 const TextBlock = ({ label, value }: { label: string; value: string }) => (
   <div>
     <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</dt>
-    <dd className="mt-1 whitespace-pre-line">{value || <span className="text-slate-400">Sin datos</span>}</dd>
+    <dd className="mt-1 whitespace-pre-line">
+      {value || <span className="text-slate-400">Sin datos</span>}
+    </dd>
   </div>
 );
 
@@ -65,8 +67,13 @@ export const PatientDetail = () => {
       <div className="grid gap-6 md:grid-cols-2">
         <Panel title="Cobertura">
           <dl className="flex flex-col gap-3 text-sm">
-            <TextBlock label="Obra social / prepaga" value={patient.healthInsurance?.name ?? "Particular"} />
-            {patient.healthInsurance && <TextBlock label="N.º de afiliado" value={patient.memberNumber} />}
+            <TextBlock
+              label="Obra social / prepaga"
+              value={patient.healthInsurance?.name ?? "Particular"}
+            />
+            {patient.healthInsurance && (
+              <TextBlock label="N.º de afiliado" value={patient.memberNumber} />
+            )}
           </dl>
         </Panel>
 
@@ -76,7 +83,10 @@ export const PatientDetail = () => {
           ) : (
             <ul className="flex flex-wrap gap-2">
               {clinicalHistory.diagnoses.map((diagnosis) => (
-                <li key={diagnosis._id} className="rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800">
+                <li
+                  key={diagnosis._id}
+                  className="rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800"
+                >
                   <strong>{diagnosis.code}</strong> {diagnosis.name}
                 </li>
               ))}
@@ -113,7 +123,9 @@ export const PatientDetail = () => {
                   <strong className="text-slate-900">{formatDate(evolution.sessionDate)}</strong>
                   <span>· {SESSION_MODALITY_LABELS[evolution.modality]}</span>
                   <span>· {evolution.durationMinutes} min</span>
-                  {evolution.diagnosis && <StatusBadge tone="info">{evolution.diagnosis.code}</StatusBadge>}
+                  {evolution.diagnosis && (
+                    <StatusBadge tone="info">{evolution.diagnosis.code}</StatusBadge>
+                  )}
                 </p>
                 <p className="text-sm whitespace-pre-line text-slate-700">{evolution.note}</p>
               </li>

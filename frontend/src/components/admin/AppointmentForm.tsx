@@ -28,9 +28,19 @@ const TIME_STEP_MINUTES = 15;
 const TIME_OPTIONS = Array.from(
   { length: (CLOSING_MINUTE - OPENING_MINUTE) / TIME_STEP_MINUTES },
   (_, index) => OPENING_MINUTE + index * TIME_STEP_MINUTES,
-).map((minute) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
+).map(
+  (minute) =>
+    `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
+);
 
-const FORM_FIELDS = ["patient", "durationMinutes", "modality", "status", "depositPaid", "notes"] as Path<AppointmentFormValues>[];
+const FORM_FIELDS = [
+  "patient",
+  "durationMinutes",
+  "modality",
+  "status",
+  "depositPaid",
+  "notes",
+] as Path<AppointmentFormValues>[];
 
 interface AppointmentFormProps {
   defaultValues: AppointmentFormValues;
@@ -62,7 +72,8 @@ const AppointmentFormFields = ({
     formState: { errors, isSubmitting },
   } = useForm<AppointmentFormValues>({ resolver: zodResolver(appointmentSchema), defaultValues });
 
-  const currentPatientMissing = currentPatient && !patients.some((patient) => patient._id === currentPatient._id);
+  const currentPatientMissing =
+    currentPatient && !patients.some((patient) => patient._id === currentPatient._id);
 
   const submit = async (values: AppointmentFormValues) => {
     setServerError("");
@@ -79,7 +90,12 @@ const AppointmentFormFields = ({
       {serverError && <Alert>{serverError}</Alert>}
 
       <FormField label="Paciente" htmlFor="patient" error={errors.patient?.message}>
-        <select id="patient" className="input" aria-invalid={invalid("patient")} {...register("patient")}>
+        <select
+          id="patient"
+          className="input"
+          aria-invalid={invalid("patient")}
+          {...register("patient")}
+        >
           <option value="">Elegí un paciente</option>
           {currentPatientMissing && (
             <option value={currentPatient._id}>
@@ -96,7 +112,13 @@ const AppointmentFormFields = ({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <FormField label="Fecha" htmlFor="date" error={errors.date?.message}>
-          <input id="date" type="date" className="input" aria-invalid={invalid("date")} {...register("date")} />
+          <input
+            id="date"
+            type="date"
+            className="input"
+            aria-invalid={invalid("date")}
+            {...register("date")}
+          />
         </FormField>
         <FormField label="Horario" htmlFor="time" error={errors.time?.message}>
           <select id="time" className="input" aria-invalid={invalid("time")} {...register("time")}>
@@ -108,8 +130,16 @@ const AppointmentFormFields = ({
             ))}
           </select>
         </FormField>
-        <FormField label="Duración" htmlFor="durationMinutes" error={errors.durationMinutes?.message}>
-          <select id="durationMinutes" className="input" {...register("durationMinutes", { valueAsNumber: true })}>
+        <FormField
+          label="Duración"
+          htmlFor="durationMinutes"
+          error={errors.durationMinutes?.message}
+        >
+          <select
+            id="durationMinutes"
+            className="input"
+            {...register("durationMinutes", { valueAsNumber: true })}
+          >
             {APPOINTMENT_DURATIONS.map((duration) => (
               <option key={duration} value={duration}>
                 {duration} min
@@ -146,7 +176,13 @@ const AppointmentFormFields = ({
       </label>
 
       <FormField label="Notas" htmlFor="notes" error={errors.notes?.message} hint="Opcional">
-        <textarea id="notes" rows={2} className="input" aria-invalid={invalid("notes")} {...register("notes")} />
+        <textarea
+          id="notes"
+          rows={2}
+          className="input"
+          aria-invalid={invalid("notes")}
+          {...register("notes")}
+        />
       </FormField>
 
       <div className="flex gap-3">

@@ -11,7 +11,8 @@ import { listAppointmentsSchema } from "../../schemas/appointment.schema.js";
 import { listPatientsSchema } from "../../schemas/patient.schema.js";
 import { APPOINTMENT_STATUSES } from "../../constants/appointment.constants.js";
 import { AgentContext, FORBIDDEN, isAdminContext } from "../context.js";
-import { ageFrom, formatDateKey, formatDateTime, STATUS_LABELS, withoutNulls } from "../format.js";
+import { ageFrom, formatDateKey, formatDateTime, STATUS_LABELS } from "../format.js";
+import { withoutNulls } from "./without-nulls.js";
 
 const MAX_RESULTS = 20;
 const NOTE_PREVIEW_LENGTH = 300;

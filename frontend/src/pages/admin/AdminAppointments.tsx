@@ -6,7 +6,11 @@ import { DataTable } from "../../components/ui/DataTable";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Pagination } from "../../components/ui/Pagination";
 import { StatusBadge } from "../../components/ui/StatusBadge";
-import { APPOINTMENT_MODALITY_LABELS, APPOINTMENT_STATUS_LABELS, APPOINTMENT_STATUSES } from "../../constants/appointment";
+import {
+  APPOINTMENT_MODALITY_LABELS,
+  APPOINTMENT_STATUS_LABELS,
+  APPOINTMENT_STATUSES,
+} from "../../constants/appointment";
 import { ADMIN_PAGE_SIZE } from "../../constants/pagination";
 import { useNotice } from "../../hooks/useNotice";
 import { errorMessage } from "../../lib/api";
@@ -16,15 +20,31 @@ import {
   useGetAppointmentsQuery,
   useUpdateAppointmentMutation,
 } from "../../store/appointmentsApi";
-import type { Appointment, AppointmentStatus, AppointmentStatusFilter } from "../../types/appointment";
+import type {
+  Appointment,
+  AppointmentStatus,
+  AppointmentStatusFilter,
+} from "../../types/appointment";
 
 type PendingDeletion = { appointment: Appointment; hard: boolean } | null;
 
-const COLUMNS = ["Fecha", "Hora", "Paciente", "Duración", "Modalidad", "Seña", "Estado", "Acciones"];
+const COLUMNS = [
+  "Fecha",
+  "Hora",
+  "Paciente",
+  "Duración",
+  "Modalidad",
+  "Seña",
+  "Estado",
+  "Acciones",
+];
 
 const STATUS_FILTERS: { value: AppointmentStatusFilter; label: string }[] = [
   { value: "active", label: "No cancelados" },
-  ...APPOINTMENT_STATUSES.map((status) => ({ value: status, label: APPOINTMENT_STATUS_LABELS[status] })),
+  ...APPOINTMENT_STATUSES.map((status) => ({
+    value: status,
+    label: APPOINTMENT_STATUS_LABELS[status],
+  })),
   { value: "all", label: "Todos" },
 ];
 
@@ -69,14 +89,26 @@ export const AdminAppointments = () => {
     setNotice(
       "error" in result
         ? { tone: "error", text: errorMessage(result.error) }
-        : { tone: "success", text: hard ? "El turno se eliminó definitivamente." : "El turno se canceló y el horario quedó libre." },
+        : {
+            tone: "success",
+            text: hard
+              ? "El turno se eliminó definitivamente."
+              : "El turno se canceló y el horario quedó libre.",
+          },
     );
   };
 
   // Reactivar puede fallar con 409 si mientras tanto se dio otro turno en ese horario.
   const reactivate = async (appointment: Appointment) => {
-    const result = await updateAppointment({ id: appointment._id, values: { status: "scheduled" } });
-    setNotice("error" in result ? { tone: "error", text: errorMessage(result.error) } : { tone: "success", text: "El turno se reactivó." });
+    const result = await updateAppointment({
+      id: appointment._id,
+      values: { status: "scheduled" },
+    });
+    setNotice(
+      "error" in result
+        ? { tone: "error", text: errorMessage(result.error) }
+        : { tone: "success", text: "El turno se reactivó." },
+    );
   };
 
   const appointments = data?.data ?? [];
@@ -96,17 +128,29 @@ export const AdminAppointments = () => {
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
           Desde
-          <input type="date" className="input w-auto" value={from} onChange={(event) => withPageReset(setFrom)(event.target.value)} />
+          <input
+            type="date"
+            className="input w-auto"
+            value={from}
+            onChange={(event) => withPageReset(setFrom)(event.target.value)}
+          />
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">
           Hasta
-          <input type="date" className="input w-auto" value={to} onChange={(event) => withPageReset(setTo)(event.target.value)} />
+          <input
+            type="date"
+            className="input w-auto"
+            value={to}
+            onChange={(event) => withPageReset(setTo)(event.target.value)}
+          />
         </label>
         <select
           className="input w-auto"
           aria-label="Filtrar por estado"
           value={status}
-          onChange={(event) => withPageReset(setStatus)(event.target.value as AppointmentStatusFilter)}
+          onChange={(event) =>
+            withPageReset(setStatus)(event.target.value as AppointmentStatusFilter)
+          }
         >
           {STATUS_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -128,10 +172,15 @@ export const AdminAppointments = () => {
       >
         {appointments.map((appointment) => (
           <tr key={appointment._id} className="hover:bg-slate-50">
-            <td className="px-4 py-3 first-letter:uppercase">{formatClinicDate(appointment.startsAt)}</td>
+            <td className="px-4 py-3 first-letter:uppercase">
+              {formatClinicDate(appointment.startsAt)}
+            </td>
             <td className="px-4 py-3">{toClinicTime(appointment.startsAt)} hs</td>
             <td className="px-4 py-3 font-medium">
-              <Link to={`/admin/pacientes/${appointment.patient._id}`} className="text-slate-900 hover:text-teal-700">
+              <Link
+                to={`/admin/pacientes/${appointment.patient._id}`}
+                className="text-slate-900 hover:text-teal-700"
+              >
                 {appointment.patient.lastName}, {appointment.patient.firstName}
               </Link>
             </td>
@@ -139,23 +188,40 @@ export const AdminAppointments = () => {
             <td className="px-4 py-3">{APPOINTMENT_MODALITY_LABELS[appointment.modality]}</td>
             <td className="px-4 py-3">{appointment.depositPaid ? "Sí" : "No"}</td>
             <td className="px-4 py-3">
-              <StatusBadge tone={STATUS_TONES[appointment.status]}>{APPOINTMENT_STATUS_LABELS[appointment.status]}</StatusBadge>
+              <StatusBadge tone={STATUS_TONES[appointment.status]}>
+                {APPOINTMENT_STATUS_LABELS[appointment.status]}
+              </StatusBadge>
             </td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-2">
-                <Link to={`/admin/turnos/${appointment._id}/editar`} className="btn-secondary btn-sm">
+                <Link
+                  to={`/admin/turnos/${appointment._id}/editar`}
+                  className="btn-secondary btn-sm"
+                >
                   Editar
                 </Link>
                 {appointment.status === "cancelled" ? (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => reactivate(appointment)}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => reactivate(appointment)}
+                  >
                     Reactivar
                   </button>
                 ) : (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => setPendingDeletion({ appointment, hard: false })}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setPendingDeletion({ appointment, hard: false })}
+                  >
                     Cancelar turno
                   </button>
                 )}
-                <button type="button" className="btn-danger btn-sm" onClick={() => setPendingDeletion({ appointment, hard: true })}>
+                <button
+                  type="button"
+                  className="btn-danger btn-sm"
+                  onClick={() => setPendingDeletion({ appointment, hard: true })}
+                >
                   Eliminar
                 </button>
               </div>
@@ -177,7 +243,9 @@ export const AdminAppointments = () => {
         {pendingDeletion && (
           <>
             <p>
-              <strong className="block first-letter:uppercase">{describe(pendingDeletion.appointment)}</strong>
+              <strong className="block first-letter:uppercase">
+                {describe(pendingDeletion.appointment)}
+              </strong>
             </p>
             <p>
               {pendingDeletion.hard

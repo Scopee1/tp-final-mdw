@@ -41,7 +41,11 @@ export const NewAppointment = () => {
 
   return (
     <EditorShell title="Nuevo turno">
-      <AppointmentForm defaultValues={emptyAppointmentForm} submitLabel="Dar turno" onSubmit={handleSubmit} />
+      <AppointmentForm
+        defaultValues={emptyAppointmentForm}
+        submitLabel="Dar turno"
+        onSubmit={handleSubmit}
+      />
     </EditorShell>
   );
 };

@@ -8,8 +8,14 @@ export const healthInsuranceSchema = z.object({
     .string()
     .trim()
     .min(1, "El nombre es obligatorio")
-    .min(HEALTH_INSURANCE_LIMITS.nameMinLength, `El nombre debe tener al menos ${HEALTH_INSURANCE_LIMITS.nameMinLength} caracteres`)
-    .max(HEALTH_INSURANCE_LIMITS.nameMaxLength, `El nombre no puede superar ${HEALTH_INSURANCE_LIMITS.nameMaxLength} caracteres`),
+    .min(
+      HEALTH_INSURANCE_LIMITS.nameMinLength,
+      `El nombre debe tener al menos ${HEALTH_INSURANCE_LIMITS.nameMinLength} caracteres`,
+    )
+    .max(
+      HEALTH_INSURANCE_LIMITS.nameMaxLength,
+      `El nombre no puede superar ${HEALTH_INSURANCE_LIMITS.nameMaxLength} caracteres`,
+    ),
   type: z.enum(HEALTH_INSURANCE_TYPES, { error: "Elegí el tipo" }),
   copayment: z
     .number({ error: "Ingresá el coseguro (0 si no tiene)" })
@@ -20,7 +26,10 @@ export const healthInsuranceSchema = z.object({
   notes: z
     .string()
     .trim()
-    .max(HEALTH_INSURANCE_LIMITS.notesMaxLength, `Las notas no pueden superar ${HEALTH_INSURANCE_LIMITS.notesMaxLength} caracteres`),
+    .max(
+      HEALTH_INSURANCE_LIMITS.notesMaxLength,
+      `Las notas no pueden superar ${HEALTH_INSURANCE_LIMITS.notesMaxLength} caracteres`,
+    ),
 });
 
 export type HealthInsuranceFormValues = z.infer<typeof healthInsuranceSchema>;

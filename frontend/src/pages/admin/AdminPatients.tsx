@@ -12,7 +12,11 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useNotice } from "../../hooks/useNotice";
 import { errorMessage } from "../../lib/api";
 import { calculateAge } from "../../lib/format";
-import { useDeletePatientMutation, useGetPatientsQuery, useUpdatePatientMutation } from "../../store/patientsApi";
+import {
+  useDeletePatientMutation,
+  useGetPatientsQuery,
+  useUpdatePatientMutation,
+} from "../../store/patientsApi";
 import type { RecordStatus } from "../../types/pagination";
 import type { PatientSummary } from "../../types/patient";
 
@@ -30,7 +34,12 @@ export const AdminPatients = () => {
   const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion>(null);
   const [notice, setNotice] = useNotice();
 
-  const { data, isLoading, isFetching, error } = useGetPatientsQuery({ page, limit: ADMIN_PAGE_SIZE, status, search: debouncedSearch });
+  const { data, isLoading, isFetching, error } = useGetPatientsQuery({
+    page,
+    limit: ADMIN_PAGE_SIZE,
+    status,
+    search: debouncedSearch,
+  });
   const [deletePatient, { isLoading: isDeleting }] = useDeletePatientMutation();
   const [updatePatient] = useUpdatePatientMutation();
 
@@ -42,13 +51,22 @@ export const AdminPatients = () => {
     setNotice(
       "error" in result
         ? { tone: "error", text: errorMessage(result.error) }
-        : { tone: "success", text: hard ? `${fullName(patient)} se eliminó definitivamente.` : `${fullName(patient)} se dio de baja.` },
+        : {
+            tone: "success",
+            text: hard
+              ? `${fullName(patient)} se eliminó definitivamente.`
+              : `${fullName(patient)} se dio de baja.`,
+          },
     );
   };
 
   const reactivate = async (patient: PatientSummary) => {
     const result = await updatePatient({ id: patient._id, values: { isActive: true } });
-    setNotice("error" in result ? { tone: "error", text: errorMessage(result.error) } : { tone: "success", text: `${fullName(patient)} se reactivó.` });
+    setNotice(
+      "error" in result
+        ? { tone: "error", text: errorMessage(result.error) }
+        : { tone: "success", text: `${fullName(patient)} se reactivó.` },
+    );
   };
 
   const patients = data?.data ?? [];
@@ -106,7 +124,10 @@ export const AdminPatients = () => {
         {patients.map((patient) => (
           <tr key={patient._id} className="hover:bg-slate-50">
             <td className="px-4 py-3 font-medium">
-              <Link to={`/admin/pacientes/${patient._id}`} className="text-slate-900 hover:text-teal-700">
+              <Link
+                to={`/admin/pacientes/${patient._id}`}
+                className="text-slate-900 hover:text-teal-700"
+              >
                 {fullName(patient)}
               </Link>
             </td>
@@ -115,23 +136,40 @@ export const AdminPatients = () => {
             <td className="px-4 py-3">{patient.healthInsurance?.name ?? "Particular"}</td>
             <td className="px-4 py-3">{patient.phone}</td>
             <td className="px-4 py-3">
-              <StatusBadge tone={patient.isActive ? "success" : "neutral"}>{patient.isActive ? "Activo" : "De baja"}</StatusBadge>
+              <StatusBadge tone={patient.isActive ? "success" : "neutral"}>
+                {patient.isActive ? "Activo" : "De baja"}
+              </StatusBadge>
             </td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-2">
-                <Link to={`/admin/pacientes/${patient._id}/editar`} className="btn-secondary btn-sm">
+                <Link
+                  to={`/admin/pacientes/${patient._id}/editar`}
+                  className="btn-secondary btn-sm"
+                >
                   Editar
                 </Link>
                 {patient.isActive ? (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => setPendingDeletion({ patient, hard: false })}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setPendingDeletion({ patient, hard: false })}
+                  >
                     Dar de baja
                   </button>
                 ) : (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => reactivate(patient)}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => reactivate(patient)}
+                  >
                     Reactivar
                   </button>
                 )}
-                <button type="button" className="btn-danger btn-sm" onClick={() => setPendingDeletion({ patient, hard: true })}>
+                <button
+                  type="button"
+                  className="btn-danger btn-sm"
+                  onClick={() => setPendingDeletion({ patient, hard: true })}
+                >
                   Eliminar
                 </button>
               </div>
@@ -144,7 +182,9 @@ export const AdminPatients = () => {
 
       <ConfirmDialog
         open={pendingDeletion !== null}
-        title={pendingDeletion?.hard ? "Eliminar paciente definitivamente" : "Dar de baja al paciente"}
+        title={
+          pendingDeletion?.hard ? "Eliminar paciente definitivamente" : "Dar de baja al paciente"
+        }
         confirmLabel={pendingDeletion?.hard ? "Eliminar" : "Dar de baja"}
         isLoading={isDeleting}
         onConfirm={confirmDeletion}
@@ -152,13 +192,15 @@ export const AdminPatients = () => {
       >
         {pendingDeletion?.hard ? (
           <p>
-            Vas a eliminar a <strong>{fullName(pendingDeletion.patient)}</strong> de la base de datos. Solo es posible si no tiene
-            evoluciones ni turnos registrados. Esta acción no se puede deshacer.
+            Vas a eliminar a <strong>{fullName(pendingDeletion.patient)}</strong> de la base de
+            datos. Solo es posible si no tiene evoluciones ni turnos registrados. Esta acción no se
+            puede deshacer.
           </p>
         ) : (
           <p>
-            <strong>{pendingDeletion && fullName(pendingDeletion.patient)}</strong> dejará de aparecer entre los pacientes activos. Su
-            historia clínica se conserva y podés reactivarlo más adelante.
+            <strong>{pendingDeletion && fullName(pendingDeletion.patient)}</strong> dejará de
+            aparecer entre los pacientes activos. Su historia clínica se conserva y podés
+            reactivarlo más adelante.
           </p>
         )}
       </ConfirmDialog>

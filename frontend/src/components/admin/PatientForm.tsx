@@ -27,7 +27,9 @@ const FORM_FIELDS = Object.keys(patientSchema.shape) as Path<PatientFormValues>[
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="flex flex-col gap-5">
-    <legend className="mb-4 text-sm font-semibold tracking-wide text-teal-800 uppercase">{title}</legend>
+    <legend className="mb-4 text-sm font-semibold tracking-wide text-teal-800 uppercase">
+      {title}
+    </legend>
     {children}
   </fieldset>
 );
@@ -65,7 +67,11 @@ const PatientFormFields = ({
 
   const changeDiagnoses = (diagnoses: Diagnosis[]) => {
     setSelectedDiagnoses(diagnoses);
-    setValue("diagnoses", diagnoses.map((diagnosis) => diagnosis._id), { shouldValidate: true });
+    setValue(
+      "diagnoses",
+      diagnoses.map((diagnosis) => diagnosis._id),
+      { shouldValidate: true },
+    );
   };
 
   const submit = async (values: PatientFormValues) => {
@@ -86,33 +92,77 @@ const PatientFormFields = ({
       <Section title="Datos personales">
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField label="Nombre" htmlFor="firstName" error={errors.firstName?.message}>
-            <input id="firstName" className="input" aria-invalid={invalid("firstName")} {...register("firstName")} />
+            <input
+              id="firstName"
+              className="input"
+              aria-invalid={invalid("firstName")}
+              {...register("firstName")}
+            />
           </FormField>
           <FormField label="Apellido" htmlFor="lastName" error={errors.lastName?.message}>
-            <input id="lastName" className="input" aria-invalid={invalid("lastName")} {...register("lastName")} />
+            <input
+              id="lastName"
+              className="input"
+              aria-invalid={invalid("lastName")}
+              {...register("lastName")}
+            />
           </FormField>
           <FormField label="DNI" htmlFor="dni" error={errors.dni?.message} hint="Sin puntos">
-            <input id="dni" inputMode="numeric" className="input" aria-invalid={invalid("dni")} {...register("dni")} />
+            <input
+              id="dni"
+              inputMode="numeric"
+              className="input"
+              aria-invalid={invalid("dni")}
+              {...register("dni")}
+            />
           </FormField>
-          <FormField label="Fecha de nacimiento" htmlFor="birthDate" error={errors.birthDate?.message}>
-            <input id="birthDate" type="date" className="input" aria-invalid={invalid("birthDate")} {...register("birthDate")} />
+          <FormField
+            label="Fecha de nacimiento"
+            htmlFor="birthDate"
+            error={errors.birthDate?.message}
+          >
+            <input
+              id="birthDate"
+              type="date"
+              className="input"
+              aria-invalid={invalid("birthDate")}
+              {...register("birthDate")}
+            />
           </FormField>
           <FormField label="Teléfono" htmlFor="phone" error={errors.phone?.message}>
-            <input id="phone" type="tel" className="input" aria-invalid={invalid("phone")} {...register("phone")} />
+            <input
+              id="phone"
+              type="tel"
+              className="input"
+              aria-invalid={invalid("phone")}
+              {...register("phone")}
+            />
           </FormField>
           <FormField label="Email" htmlFor="email" error={errors.email?.message} hint="Opcional">
-            <input id="email" type="email" className="input" aria-invalid={invalid("email")} {...register("email")} />
+            <input
+              id="email"
+              type="email"
+              className="input"
+              aria-invalid={invalid("email")}
+              {...register("email")}
+            />
           </FormField>
         </div>
       </Section>
 
       <Section title="Cobertura">
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label="Obra social / prepaga" htmlFor="healthInsurance" error={errors.healthInsurance?.message}>
+          <FormField
+            label="Obra social / prepaga"
+            htmlFor="healthInsurance"
+            error={errors.healthInsurance?.message}
+          >
             <select id="healthInsurance" className="input" {...register("healthInsurance")}>
               <option value="">Particular (sin cobertura)</option>
               {showInactiveCoverage && (
-                <option value={currentHealthInsurance._id}>{currentHealthInsurance.name} (dada de baja)</option>
+                <option value={currentHealthInsurance._id}>
+                  {currentHealthInsurance.name} (dada de baja)
+                </option>
               )}
               {healthInsurances.map((item) => (
                 <option key={item._id} value={item._id}>
@@ -121,7 +171,11 @@ const PatientFormFields = ({
               ))}
             </select>
           </FormField>
-          <FormField label="Número de afiliado" htmlFor="memberNumber" error={errors.memberNumber?.message}>
+          <FormField
+            label="Número de afiliado"
+            htmlFor="memberNumber"
+            error={errors.memberNumber?.message}
+          >
             <input
               id="memberNumber"
               className="input"
@@ -134,15 +188,35 @@ const PatientFormFields = ({
       </Section>
 
       <Section title="Historia clínica">
-        <DiagnosisPicker selected={selectedDiagnoses} onChange={changeDiagnoses} error={errors.diagnoses?.message} />
+        <DiagnosisPicker
+          selected={selectedDiagnoses}
+          onChange={changeDiagnoses}
+          error={errors.diagnoses?.message}
+        />
         <FormField label="Antecedentes" htmlFor="background" error={errors.background?.message}>
-          <textarea id="background" rows={3} className="input" aria-invalid={invalid("background")} {...register("background")} />
+          <textarea
+            id="background"
+            rows={3}
+            className="input"
+            aria-invalid={invalid("background")}
+            {...register("background")}
+          />
         </FormField>
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField label="Alergias" htmlFor="allergies" error={errors.allergies?.message}>
-            <textarea id="allergies" rows={2} className="input" aria-invalid={invalid("allergies")} {...register("allergies")} />
+            <textarea
+              id="allergies"
+              rows={2}
+              className="input"
+              aria-invalid={invalid("allergies")}
+              {...register("allergies")}
+            />
           </FormField>
-          <FormField label="Medicación actual" htmlFor="currentMedication" error={errors.currentMedication?.message}>
+          <FormField
+            label="Medicación actual"
+            htmlFor="currentMedication"
+            error={errors.currentMedication?.message}
+          >
             <textarea
               id="currentMedication"
               rows={2}

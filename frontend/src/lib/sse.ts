@@ -9,7 +9,10 @@ export interface SSEEvent {
   data: unknown;
 }
 
-export async function readSSE(response: Response, onEvent: (event: SSEEvent) => void): Promise<void> {
+export async function readSSE(
+  response: Response,
+  onEvent: (event: SSEEvent) => void,
+): Promise<void> {
   if (!response.body) throw new Error("La respuesta no tiene contenido");
 
   // TextDecoderStream: un caracter UTF-8 partido entre dos pedazos (ej. la "ñ") no se rompe.

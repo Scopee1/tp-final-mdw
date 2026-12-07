@@ -8,7 +8,13 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   TOO_MANY_REQUESTS: "Demasiados intentos, probá de nuevo en un rato",
 };
 
-export function translateAuthError(error: { code?: string; message?: string } | null | undefined): string {
+export function translateAuthError(
+  error: { code?: string; message?: string } | null | undefined,
+): string {
   if (!error) return "Ocurrió un error inesperado";
-  return (error.code && AUTH_ERROR_MESSAGES[error.code]) || error.message || "Ocurrió un error inesperado";
+  return (
+    (error.code && AUTH_ERROR_MESSAGES[error.code]) ||
+    error.message ||
+    "Ocurrió un error inesperado"
+  );
 }

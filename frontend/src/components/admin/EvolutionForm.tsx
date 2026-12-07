@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PATIENT_LIMITS, SESSION_MODALITIES, SESSION_MODALITY_LABELS } from "../../constants/patient";
+import {
+  PATIENT_LIMITS,
+  SESSION_MODALITIES,
+  SESSION_MODALITY_LABELS,
+} from "../../constants/patient";
 import type { ApiError } from "../../lib/api";
 import { todayInputValue } from "../../lib/format";
 import { evolutionSchema, type EvolutionFormValues } from "../../schemas/patient.schema";
@@ -50,7 +54,11 @@ export const EvolutionForm = ({ diagnoses, onSubmit }: EvolutionFormProps) => {
       {serverError && <Alert>{serverError}</Alert>}
 
       <div className="grid gap-5 sm:grid-cols-3">
-        <FormField label="Fecha de la sesión" htmlFor="sessionDate" error={errors.sessionDate?.message}>
+        <FormField
+          label="Fecha de la sesión"
+          htmlFor="sessionDate"
+          error={errors.sessionDate?.message}
+        >
           <input
             id="sessionDate"
             type="date"
@@ -59,7 +67,11 @@ export const EvolutionForm = ({ diagnoses, onSubmit }: EvolutionFormProps) => {
             {...register("sessionDate")}
           />
         </FormField>
-        <FormField label="Duración (min)" htmlFor="durationMinutes" error={errors.durationMinutes?.message}>
+        <FormField
+          label="Duración (min)"
+          htmlFor="durationMinutes"
+          error={errors.durationMinutes?.message}
+        >
           <input
             id="durationMinutes"
             type="number"
@@ -81,7 +93,11 @@ export const EvolutionForm = ({ diagnoses, onSubmit }: EvolutionFormProps) => {
         </FormField>
       </div>
 
-      <FormField label="Diagnóstico de la sesión" htmlFor="diagnosis" hint="Se eligen entre los diagnósticos de la historia clínica">
+      <FormField
+        label="Diagnóstico de la sesión"
+        htmlFor="diagnosis"
+        hint="Se eligen entre los diagnósticos de la historia clínica"
+      >
         <select id="diagnosis" className="input" {...register("diagnosis")}>
           <option value="">Sin especificar</option>
           {diagnoses.map((diagnosis) => (
@@ -93,7 +109,13 @@ export const EvolutionForm = ({ diagnoses, onSubmit }: EvolutionFormProps) => {
       </FormField>
 
       <FormField label="Evolución" htmlFor="note" error={errors.note?.message}>
-        <textarea id="note" rows={4} className="input" aria-invalid={Boolean(errors.note)} {...register("note")} />
+        <textarea
+          id="note"
+          rows={4}
+          className="input"
+          aria-invalid={Boolean(errors.note)}
+          {...register("note")}
+        />
       </FormField>
 
       <div>

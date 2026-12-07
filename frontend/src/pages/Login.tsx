@@ -19,7 +19,9 @@ export const Login = () => {
   // Si el ingreso con Google falla, Better Auth vuelve a /login?error=<codigo>.
   const [searchParams] = useSearchParams();
   const [serverError, setServerError] = useState(
-    searchParams.get("error") ? "No se pudo iniciar sesión con Google. Probá de nuevo o ingresá con tu email." : "",
+    searchParams.get("error")
+      ? "No se pudo iniciar sesión con Google. Probá de nuevo o ingresá con tu email."
+      : "",
   );
 
   const {

@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { errorMessage } from "../../lib/api";
-import { addDaysToKey, firstBookableWeekKey, formatDayLabel, toClinicTime, todayClinicKey } from "../../lib/clinic-time";
+import {
+  addDaysToKey,
+  firstBookableWeekKey,
+  formatDayLabel,
+  toClinicTime,
+  todayClinicKey,
+} from "../../lib/clinic-time";
 import { useGetAvailabilityQuery } from "../../store/appointmentsApi";
 import { Alert } from "../ui/Alert";
 import { Loader } from "../ui/Loader";
@@ -13,7 +19,10 @@ export const AvailabilityCalendar = () => {
   const currentWeek = firstBookableWeekKey(todayClinicKey());
   const [weekOffset, setWeekOffset] = useState(0);
   const from = addDaysToKey(currentWeek, weekOffset * DAYS_PER_WEEK);
-  const { data, isLoading, isFetching, error } = useGetAvailabilityQuery({ from, days: DAYS_PER_WEEK });
+  const { data, isLoading, isFetching, error } = useGetAvailabilityQuery({
+    from,
+    days: DAYS_PER_WEEK,
+  });
   const workingDays = data?.days.filter((day) => day.slots.length > 0) ?? [];
 
   return (
@@ -23,7 +32,9 @@ export const AvailabilityCalendar = () => {
           <h2 id="availability-title" className="font-display text-2xl font-bold text-slate-900">
             Turnos disponibles
           </h2>
-          <p className="text-slate-500">Lunes a viernes de 9 a 18 hs. Para reservar, comunicate con el consultorio.</p>
+          <p className="text-slate-500">
+            Lunes a viernes de 9 a 18 hs. Para reservar, comunicate con el consultorio.
+          </p>
         </div>
         <div className="flex gap-2">
           <button
@@ -52,11 +63,15 @@ export const AvailabilityCalendar = () => {
         {workingDays.map((day) => {
           const freeSlots = day.slots.filter((slot) => slot.available).length;
           return (
-            <div key={day.date} className="card flex flex-col gap-3 p-4">
+            <div key={day.date} className="flex flex-col gap-3 card p-4">
               <div>
-                <h3 className="font-semibold text-slate-900 first-letter:uppercase">{formatDayLabel(day.date)}</h3>
+                <h3 className="font-semibold text-slate-900 first-letter:uppercase">
+                  {formatDayLabel(day.date)}
+                </h3>
                 <p className="text-xs text-slate-500">
-                  {freeSlots === 0 ? "Sin turnos libres" : `${freeSlots} libre${freeSlots === 1 ? "" : "s"}`}
+                  {freeSlots === 0
+                    ? "Sin turnos libres"
+                    : `${freeSlots} libre${freeSlots === 1 ? "" : "s"}`}
                 </p>
               </div>
               <ul className="flex flex-col gap-1.5">
@@ -64,7 +79,9 @@ export const AvailabilityCalendar = () => {
                   <li
                     key={slot.startsAt}
                     className={`flex justify-between rounded-md px-2.5 py-1.5 text-xs ${
-                      slot.available ? "bg-teal-50 font-medium text-teal-800" : "bg-slate-100 text-slate-400 line-through"
+                      slot.available
+                        ? "bg-teal-50 font-medium text-teal-800"
+                        : "bg-slate-100 text-slate-400 line-through"
                     }`}
                   >
                     <span>{toClinicTime(slot.startsAt)}</span>

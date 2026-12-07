@@ -16,7 +16,9 @@ export const DiagnosisPicker = ({ selected, onChange, error }: DiagnosisPickerPr
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim());
   const shouldSearch = debouncedSearch.length >= MIN_SEARCH_LENGTH;
-  const { data: results = [], isFetching } = useSearchDiagnosesQuery(debouncedSearch, { skip: !shouldSearch });
+  const { data: results = [], isFetching } = useSearchDiagnosesQuery(debouncedSearch, {
+    skip: !shouldSearch,
+  });
   const selectedIds = new Set(selected.map((diagnosis) => diagnosis._id));
   const available = results.filter((diagnosis) => !selectedIds.has(diagnosis._id));
 
@@ -29,7 +31,10 @@ export const DiagnosisPicker = ({ selected, onChange, error }: DiagnosisPickerPr
       {selected.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {selected.map((diagnosis) => (
-            <li key={diagnosis._id} className="flex items-center gap-1.5 rounded-full bg-teal-50 py-1 pr-1.5 pl-3 text-xs text-teal-800">
+            <li
+              key={diagnosis._id}
+              className="flex items-center gap-1.5 rounded-full bg-teal-50 py-1 pr-1.5 pl-3 text-xs text-teal-800"
+            >
               <strong>{diagnosis.code}</strong> {diagnosis.name}
               <button
                 type="button"
@@ -54,8 +59,13 @@ export const DiagnosisPicker = ({ selected, onChange, error }: DiagnosisPickerPr
       />
 
       {shouldSearch && (
-        <ul className="max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white text-sm" aria-busy={isFetching}>
-          {available.length === 0 && !isFetching && <li className="px-3 py-2 text-slate-500">Sin resultados</li>}
+        <ul
+          className="max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white text-sm"
+          aria-busy={isFetching}
+        >
+          {available.length === 0 && !isFetching && (
+            <li className="px-3 py-2 text-slate-500">Sin resultados</li>
+          )}
           {available.map((diagnosis) => (
             <li key={diagnosis._id}>
               <button

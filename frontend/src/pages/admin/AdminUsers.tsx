@@ -31,7 +31,11 @@ export const AdminUsers = () => {
   const [pendingRole, setPendingRole] = useState<PendingRoleChange>(null);
   const [notice, setNotice] = useNotice();
 
-  const { data, isLoading, isFetching, error } = useGetUsersQuery({ page, limit: ADMIN_PAGE_SIZE, search: debouncedSearch });
+  const { data, isLoading, isFetching, error } = useGetUsersQuery({
+    page,
+    limit: ADMIN_PAGE_SIZE,
+    search: debouncedSearch,
+  });
   const [setUserRole, { isLoading: isSavingRole }] = useSetUserRoleMutation();
 
   const confirmRoleChange = async () => {
@@ -96,7 +100,9 @@ export const AdminUsers = () => {
                       className="input w-auto py-1"
                       aria-label={`Rol de ${user.name}`}
                       value={role}
-                      onChange={(event) => setPendingRole({ user, role: event.target.value as UserRole })}
+                      onChange={(event) =>
+                        setPendingRole({ user, role: event.target.value as UserRole })
+                      }
                     >
                       {USER_ROLES.map((option) => (
                         <option key={option} value={option}>
@@ -106,7 +112,9 @@ export const AdminUsers = () => {
                     </select>
                   )}
                 </td>
-                <td className="px-4 py-3">{registeredFormatter.format(new Date(user.createdAt))}</td>
+                <td className="px-4 py-3">
+                  {registeredFormatter.format(new Date(user.createdAt))}
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end">
                     <button
@@ -144,13 +152,13 @@ export const AdminUsers = () => {
       >
         {pendingRole?.role === "admin" ? (
           <p>
-            <strong>{pendingRole.user.name}</strong> va a pasar a <strong>Profesional</strong>: podrá ver pacientes, historias
-            clínicas y administrar todo el consultorio.
+            <strong>{pendingRole.user.name}</strong> va a pasar a <strong>Profesional</strong>:
+            podrá ver pacientes, historias clínicas y administrar todo el consultorio.
           </p>
         ) : (
           <p>
-            <strong>{pendingRole?.user.name}</strong> va a pasar a <strong>Usuario</strong> y perderá el acceso al panel de
-            administración.
+            <strong>{pendingRole?.user.name}</strong> va a pasar a <strong>Usuario</strong> y
+            perderá el acceso al panel de administración.
           </p>
         )}
       </ConfirmDialog>

@@ -18,10 +18,46 @@ interface AuthResult<T> {
 
 function toResult<T>({ data, error }: AuthResult<T>): { data: T } | { error: ApiError } {
   if (error || data === null) {
-    return { error: { status: error?.status, message: error?.message ?? "No se pudo completar la operación" } };
+    return {
+      error: {
+        status: error?.status,
+        message: error?.message ?? "No se pudo completar la operación",
+      },
+    };
   }
   return { data };
 }
+
+// El cliente de Better Auth convierte las fechas en Date, pero el store de Redux solo guarda datos
+// serializables: se pasan a texto ISO y se copian solo los campos que usa el panel.
+const toIso = (value: string | Date) => new Date(value).toISOString();
+
+function toAdminUser(user: AdminUserRaw): AdminUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role as AdminUser["role"],
+    createdAt: toIso(user.createdAt),
+  };
+}
+
+function toUserSession(session: UserSessionRaw): UserSession {
+  return {
+    id: session.id,
+    token: session.token,
+    userAgent: session.userAgent,
+    ipAddress: session.ipAddress,
+    createdAt: toIso(session.createdAt),
+    expiresAt: toIso(session.expiresAt),
+  };
+}
+
+type WithDates<T, K extends keyof T> = Omit<T, K | "role"> & { [P in K]: string | Date } & {
+  role?: string | null;
+};
+type AdminUserRaw = WithDates<AdminUser, "createdAt">;
+type UserSessionRaw = WithDates<UserSession, "createdAt" | "expiresAt">;
 
 export const usersApi = createApi({
   reducerPath: "usersApi",
@@ -37,14 +73,19 @@ export const usersApi = createApi({
               offset: (page - 1) * limit,
               sortBy: "createdAt",
               sortDirection: "desc",
-              ...(search ? { searchField: "email", searchOperator: "contains", searchValue: search } : {}),
+              ...(search
+                ? { searchField: "email", searchOperator: "contains", searchValue: search }
+                : {}),
             },
           }),
         );
         if ("error" in result) return result;
         const { users, total } = result.data;
         return {
-          data: { data: users as AdminUser[], meta: { total, page, limit, totalPages: Math.ceil(total / limit) } },
+          data: {
+            data: users.map(toAdminUser),
+            meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+          },
         };
       },
       providesTags: ["Users"],
@@ -59,7 +100,7 @@ export const usersApi = createApi({
     getUserSessions: build.query<UserSession[], string>({
       queryFn: async (userId) => {
         const result = toResult(await authClient.admin.listUserSessions({ userId }));
-        return "error" in result ? result : { data: result.data.sessions as UserSession[] };
+        return "error" in result ? result : { data: result.data.sessions.map(toUserSession) };
       },
       providesTags: (_result, _error, userId) => [{ type: "Sessions", id: userId }],
     }),

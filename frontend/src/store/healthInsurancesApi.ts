@@ -26,12 +26,20 @@ export const healthInsurancesApi = createApi({
       HealthInsurance,
       { id: string; values: Partial<HealthInsuranceFormValues> & { isActive?: boolean } }
     >({
-      query: ({ id, values }) => ({ url: `/health-insurances/${id}`, method: "PATCH", data: values }),
+      query: ({ id, values }) => ({
+        url: `/health-insurances/${id}`,
+        method: "PATCH",
+        data: values,
+      }),
       invalidatesTags: ["HealthInsurances"],
     }),
     // hard: false -> baja logica (isActive: false). hard: true -> baja fisica.
     deleteHealthInsurance: build.mutation<HealthInsurance | null, { id: string; hard: boolean }>({
-      query: ({ id, hard }) => ({ url: `/health-insurances/${id}`, method: "DELETE", params: hard ? { hard: true } : {} }),
+      query: ({ id, hard }) => ({
+        url: `/health-insurances/${id}`,
+        method: "DELETE",
+        params: hard ? { hard: true } : {},
+      }),
       invalidatesTags: ["HealthInsurances"],
     }),
   }),

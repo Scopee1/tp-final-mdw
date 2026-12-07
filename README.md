@@ -51,7 +51,7 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
 ```
 .
 ├── backend/              # API REST (Express + TypeScript + Mongoose)
-│   ├── scripts/          # seed.ts y datos de ejemplo
+│   ├── scripts/          # seed.ts, datos de ejemplo y agent-check.ts
 │   └── src/
 │       ├── config/       # Conexión a MongoDB
 │       ├── constants/    # Enums y límites de cada modelo
@@ -121,6 +121,8 @@ Dos proyectos independientes, cada uno con su `package.json` (npm):
    npm install
    npm run dev
    ```
+
+Scripts de verificación: `npm run typecheck` en los dos proyectos, `npm run lint` (oxlint) y `npm run format` (Prettier con el plugin de Tailwind, que ordena las clases) en `frontend/`, y `npm run agent:check` en `backend/`.
 
 ## Frontend
 
@@ -317,6 +319,8 @@ Decisiones de diseño:
 - **Fechas resueltas en el backend:** el prompt incluye la fecha de hoy y las herramientas devuelven fechas ya formateadas en hora de Argentina.
 - **Límite de Groq:** si se supera el límite por minuto y Groq pide esperar pocos segundos, se reintenta solo; si no, el chat muestra un aviso.
 - **Privacidad:** al consultar una ficha, un extracto de las notas de sesión se envía a Groq. Con datos reales correspondería un modelo propio o anonimizar la información.
+
+`npm run agent:check` (en `backend/`) prueba el agente **sin Groq**: un modelo falso (`FakeToolCallingModel`) pide las herramientas y se verifica que un usuario común reciba "Permiso denegado" en las de admin, que los filtros en `null` se ignoren, que una fecha inválida vuelva como mensaje para el modelo y que las herramientas de admin lean la base.
 
 ### Reglas de integridad
 

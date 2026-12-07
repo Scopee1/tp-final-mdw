@@ -5,7 +5,7 @@ export interface AdminUser {
   name: string;
   email: string;
   role?: UserRole | null;
-  createdAt: string | Date;
+  createdAt: string;
 }
 
 export interface UserSession {
@@ -13,8 +13,8 @@ export interface UserSession {
   token: string;
   userAgent?: string | null;
   ipAddress?: string | null;
-  createdAt: string | Date;
-  expiresAt: string | Date;
+  createdAt: string;
+  expiresAt: string;
 }
 
 export interface AdminUserListParams {

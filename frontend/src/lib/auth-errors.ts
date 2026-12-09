@@ -9,9 +9,11 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function translateAuthError(
-  error: { code?: string; message?: string } | null | undefined,
+  error: { code?: string; message?: string; status?: number } | null | undefined,
 ): string {
   if (!error) return "Ocurrió un error inesperado";
+  // El rate limit de Better Auth (activo en produccion) responde 429 sin code, solo con un mensaje en ingles.
+  if (error.status === 429) return AUTH_ERROR_MESSAGES.TOO_MANY_REQUESTS;
   return (
     (error.code && AUTH_ERROR_MESSAGES[error.code]) ||
     error.message ||

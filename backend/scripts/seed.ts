@@ -120,37 +120,54 @@ function nextWorkingDays(count: number): string[] {
   return days;
 }
 
-// Turnos en los proximos dias habiles, para que el calendario publico muestre horarios ocupados.
+type Modality = "presencial" | "virtual";
+
+// Turnos de ejemplo en los proximos dias habiles: [dia habil (0 = el proximo), hora, duracion, modalidad, seña].
+const APPOINTMENT_PLAN: [number, number, number, Modality, boolean][] = [
+  [0, 10, 45, "presencial", true],
+  [0, 15, 60, "virtual", false],
+  [1, 9, 60, "presencial", true],
+  [1, 16, 30, "virtual", true],
+  [2, 11, 30, "virtual", false],
+  [3, 10, 60, "presencial", true],
+  [3, 14, 45, "presencial", false],
+  [5, 12, 60, "virtual", true],
+  [6, 9, 90, "presencial", false],
+  [7, 17, 30, "virtual", true],
+];
+
+// Para que el calendario publico muestre horarios ocupados. Si ya hay turnos a futuro no hace nada;
+// si los de ejemplo quedaron en el pasado (el seed se corrio hace dias), agrega una tanda nueva.
 async function ensureAppointments(): Promise<void> {
-  if ((await Appointment.countDocuments()) > 0) {
-    console.log("[seed] appointments already present, skipping");
+  const upcoming = await Appointment.countDocuments({ status: { $ne: "cancelled" }, startsAt: { $gt: new Date() } });
+  if (upcoming > 0) {
+    console.log(`[seed] ${upcoming} upcoming appointments already present, skipping`);
     return;
   }
 
-  const patients = await Patient.find({}, "_id").sort({ lastName: 1 });
+  const patients = await Patient.find({ isActive: true }, "_id").sort({ lastName: 1 });
   if (patients.length === 0) return;
 
-  const [firstDay, secondDay, thirdDay] = nextWorkingDays(3);
-  const plan = [
-    { day: firstDay, hour: 10, durationMinutes: 45, modality: "presencial" as const, depositPaid: true },
-    { day: firstDay, hour: 15, durationMinutes: 60, modality: "virtual" as const, depositPaid: false },
-    { day: secondDay, hour: 9, durationMinutes: 60, modality: "presencial" as const, depositPaid: true },
-    { day: thirdDay, hour: 11, durationMinutes: 30, modality: "virtual" as const, depositPaid: false },
-  ];
+  const workingDays = nextWorkingDays(Math.max(...APPOINTMENT_PLAN.map(([day]) => day)) + 1);
+  const appointments = [];
+  for (const [index, [day, hour, durationMinutes, modality, depositPaid]] of APPOINTMENT_PLAN.entries()) {
+    const startsAt = localDateTimeToUtc(workingDays[day]!, hour * 60);
+    const endsAt = addMinutes(startsAt, durationMinutes);
+    // Por si alguien ya cargo un turno en esa franja desde el panel.
+    const busy = await Appointment.exists({ status: { $ne: "cancelled" }, startsAt: { $lt: endsAt }, endsAt: { $gt: startsAt } });
+    if (busy) continue;
+    appointments.push({
+      patient: patients[index % patients.length]!._id,
+      startsAt,
+      endsAt,
+      durationMinutes,
+      modality,
+      depositPaid,
+    });
+  }
 
-  await Appointment.insertMany(
-    plan.map(({ day, hour, durationMinutes, ...rest }, index) => {
-      const startsAt = localDateTimeToUtc(day!, hour * 60);
-      return {
-        ...rest,
-        patient: patients[index % patients.length]!._id,
-        startsAt,
-        durationMinutes,
-        endsAt: addMinutes(startsAt, durationMinutes),
-      };
-    })
-  );
-  console.log(`[seed] inserted ${plan.length} appointments`);
+  await Appointment.insertMany(appointments);
+  console.log(`[seed] inserted ${appointments.length} upcoming appointments`);
 }
 
 async function seed(): Promise<void> {
